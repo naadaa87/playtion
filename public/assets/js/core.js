@@ -647,7 +647,20 @@
     .then(function () { return PLT.db.seriesOverlay ? PLT.db.seriesOverlay().then(function (o) { PLT.gacha.overlay = o || {}; }) : null; })
     .catch(function (e) {
       console.error(e);
-      if (PLT.mode === 'live') { PLT.toast('서비스 연결에 실패해 체험 모드로 열었어요.', 'err'); PLT.mode = 'demo'; return loadScript(PLT.url('assets/js/db-demo.js?v=' + ver)).then(function () { return PLT.db.init(); }); }
+      if (PLT.mode === 'live') {
+        /* 화면은 볼 수 있게 두되, 저장하는 기능은 막아요. 상담·문의가 이 브라우저에만 남고 사라지는 일을 막기 위해서예요 */
+        PLT.offline = true;
+        PLT.toast('서비스에 연결하지 못했어요. 새로고침해 주세요.', 'err');
+        return loadScript(PLT.url('assets/js/db-demo.js?v=' + ver)).then(function () { return PLT.db.init(); }).then(function () {
+          var READ = { init: 1, seriesOverlay: 1, arrivalsExtra: 1, reviews: 1, posts: 1, post: 1, busy: 1, busyMany: 1 };
+          Object.keys(PLT.db).forEach(function (k) {
+            if (typeof PLT.db[k] !== 'function' || READ[k]) return;
+            PLT.db[k] = function () { return Promise.reject(PLT.fail('서비스에 연결하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.')); };
+          });
+          PLT.db.me = function () { return Promise.resolve(null); };
+          PLT.db.adminCheck = function () { return Promise.resolve(false); };
+        });
+      }
     })
     /* 커뮤니티(자랑하기·교환 판매) — 켜져 있을 때만 이어서 불러옵니다 */
     .then(function () {

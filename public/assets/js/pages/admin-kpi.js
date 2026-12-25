@@ -24,7 +24,7 @@
     { id: 'tel', from: 'click', name: '전화 걸기', desc: '전화번호를 누른 횟수', line: 'ink' },
     { id: 'naver_map', from: 'click', name: '지도·길찾기', desc: '네이버 지도·플레이스로 이동', line: 'party' },
     { id: 'generate_lead', from: 'ev', name: '창업·제휴 상담 신청', desc: '상담 신청서를 보낸 횟수', line: 'gacha' },
-    { id: 'sign_up', from: 'ev', name: 'PASS 가입', desc: 'PASS 오픈 뒤부터 집계돼요', line: 'pass' },
+    { id: 'sign_up', from: 'ev', name: 'PASS 가입', desc: '새로 가입한 회원 (2026.11.26 오픈)', line: 'pass' },
     { id: 'community_post', from: 'ev', name: '커뮤니티 자랑 글', desc: '새로 올린 자랑 글', line: 'gacha' },
     { id: 'market_post', from: 'ev', name: '교환 판매 글', desc: '새로 올린 교환 판매 글', line: 'gacha' },
     { id: 'community_comment', from: 'ev', name: '댓글', desc: '커뮤니티 댓글', line: 'ink' },
@@ -34,7 +34,7 @@
   var TOPICS = [
     ['/magazine/', '매거진'], ['/party/', '게임파티룸'], ['/gacha/', '가챠뽑기샵'], ['/community', '커뮤니티'], ['/arcade', '오락실'],
     ['/pass', 'PASS'], ['/partner', '창업·제휴'], ['/news', '소식·이벤트'], ['/help', '고객센터'], ['/stations', '지점 노선도'],
-    ['/platform', '브랜드 소개'], ['/family', '브랜드 소개'], ['/about', '브랜드 소개']
+    ['/brand', '브랜드 소개'], ['/en/', '외국어 안내'], ['/ja/', '외국어 안내'], ['/platform', '브랜드 소개'], ['/family', '브랜드 소개'], ['/about', '브랜드 소개']
   ];
   var topicOf = function (p) { if (p === '/' || p === '') return '통합 홈'; for (var i = 0; i < TOPICS.length; i++) if (p.indexOf(TOPICS[i][0]) === 0) return TOPICS[i][1]; return '기타 안내'; };
 
@@ -81,7 +81,7 @@
   };
   var panel = function (title, sub, body, cls) { return '<section class="panel kp-panel ' + (cls || '') + '"><div class="kp-panel__h"><h2 class="t-h4">' + title + '</h2>' + (sub ? '<p class="t-micro">' + sub + '</p>' : '') + '</div>' + body + '</section>'; };
   var csvDown = function (name, cols, rows) {
-    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var q = function (v) { if (typeof v === 'string' && /^[=+\-@\t\r]/.test(v)) v = "'" + v; v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var txt = '﻿' + [cols.map(q).join(',')].concat(rows.map(function (r) { return r.map(q).join(','); })).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'playtion-' + name + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
   };
@@ -220,7 +220,9 @@
       '<li><b>이 화면에 열쇠 넣기</b> — 그때부터 방문 기록이 쌓이고 여기서 바로 보여요. 표는 처음 기록이 들어올 때 저절로 만들어져요.</li></ol>';
     var keyForm = '<form class="kp-key" id="kpKey" novalidate><label class="lbl" for="kpKeyIn">통계 열쇠 (STATS_KEY)</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="kpKeyIn" type="password" autocomplete="off" style="max-width:320px"><button class="btn btn--ink" type="submit">열기</button></div>' +
       '<label class="check mt-s"><input type="checkbox" id="kpKeyKeep"> <span>이 브라우저에 기억하기 (내 컴퓨터에서만)</span></label></form>';
-    var head = e.code === 'auth'
+    var head = e.code === 'auth' && PLT.mode === 'live'
+      ? '<span class="lb lb--biz">로그인 확인</span><h2 class="t-h3 mt-s">운영자 로그인을 다시 확인해 주세요</h2><p class="t-small mt-s">방문 통계는 운영자 계정으로 로그인하면 바로 열려요. 오른쪽 위 로그아웃을 누르고 다시 로그인해 주세요.</p>'
+      : e.code === 'auth'
       ? '<span class="lb lb--biz">열쇠 필요</span><h2 class="t-h3 mt-s">통계 열쇠를 넣어 주세요</h2><p class="t-small mt-s">방문 통계는 연결돼 있어요. Cloudflare 에 넣어 둔 <code>STATS_KEY</code> 값을 넣으면 열려요.' + (keyGet() ? ' 저장된 열쇠가 맞지 않아요.' : '') + '</p>' + keyForm
       : e.code === 'error'
         ? '<span class="lb lb--gacha">불러오지 못했어요</span><h2 class="t-h3 mt-s">통계를 가져오다 문제가 생겼어요</h2><p class="t-small mt-s">' + esc(e.message || '') + ' 잠시 뒤 새로고침해 주세요.</p>'

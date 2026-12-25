@@ -3,15 +3,19 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=15552000
+
+https://playtion.pages.dev/*
+  X-Robots-Tag: noindex
 
 /data/*
   Cache-Control: no-cache
 
 /assets/css/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /assets/js/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /assets/img/*
   Cache-Control: public, max-age=604800
@@ -26,6 +30,8 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+  ! X-Frame-Options
+  X-Frame-Options: DENY
 
 /pass/kiosk
   X-Robots-Tag: noindex, nofollow

@@ -19,7 +19,8 @@
     return '<div class="tbl-scroll"><table class="tbl adm-table"><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   };
   var csv = function (name, cols, rows) {
-    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    /* 손님이 적은 글이 = + - @ 로 시작하면 엑셀이 수식으로 실행할 수 있어서 앞에 ' 를 붙여요 (숫자 칸은 그대로) */
+    var q = function (v) { if (typeof v === 'string' && /^[=+\-@\t\r]/.test(v)) v = "'" + v; v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var txt = '﻿' + [cols.map(q).join(',')].concat(rows.map(function (r) { return r.map(q).join(','); })).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'playtion-' + name + '-' + PLT.ymd() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
   };
@@ -28,10 +29,23 @@
     $$('[data-patch]', root).forEach(function (s) {
       s.addEventListener('change', function () {
         var p = {}; p[s.getAttribute('data-f')] = s.value;
-        PLT.db.adminUpdate(kind, s.getAttribute('data-patch'), p).then(function () { PLT.toast('바꿨어요.', 'ok'); if (after) after(); }, function (e) { PLT.toast(e.message, 'err'); });
+        PLT.db.adminUpdate(kind, s.getAttribute('data-patch'), p).then(function () { PLT.toast('바꿨어요.', 'ok'); refreshBadges(); if (after) after(); }, function (e) { PLT.toast(e.message, 'err'); });
       });
     });
   };
+
+  /* 목록을 불러오지 못했을 때: 로그인이 끝났으면 로그인 화면으로, 아니면 다시 시도 단추를 보여 줘요 */
+  function loadFail(main, e) {
+    if (!main.isConnected) return;
+    PLT.db.adminCheck().catch(function () { return null; }).then(function (ok) {
+      if (!main.isConnected) return;
+      if (ok === false) { login(); PLT.toast('로그인이 끝났어요. 다시 로그인해 주세요.', 'err'); return; }
+      main.innerHTML = '<div class="empty"><h3>불러오지 못했어요</h3><p>' + esc((e && e.message) || '잠시 뒤에 다시 시도해 주세요.') + '</p><div class="row mt-m" style="justify-content:center;gap:8px"><button class="btn btn--ink btn--s" type="button" id="admRetry">다시 불러오기</button><button class="btn btn--ghost btn--s" type="button" id="admRelogin">다시 로그인</button></div></div>';
+      $('#admRetry').addEventListener('click', render);
+      $('#admRelogin').addEventListener('click', function () { PLT.db.adminLogout().then(login, login); });
+    });
+  }
+  var need = function (main, p) { return p.catch(function (e) { loadFail(main, e); return new Promise(function () { }); }); };
 
   /* ------------------------------------------------------------------ */
   function login() {
@@ -80,10 +94,19 @@
   }
   function shell() {
     $('#admOut').hidden = false; if ($('#admPw')) $('#admPw').hidden = PLT.mode !== 'live';
-    host.innerHTML = '<div class="adm"><nav class="adm__nav" aria-label="콘솔 메뉴">' + VIEWS.map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-current="' + (view === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</nav><main class="adm__main" id="admMain"></main></div>';
-    $$('.adm__nav button').forEach(function (b) { b.addEventListener('click', function () { view = b.getAttribute('data-v'); history.replaceState(null, '', '#' + view); $$('.adm__nav button').forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); }); render(); }); });
+    host.innerHTML = '<div class="adm"><nav class="adm__nav" aria-label="콘솔 메뉴">' + VIEWS.map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-current="' + (view === v[0]) + '"><span>' + esc(v[1]) + '</span><b class="adm__n" hidden></b></button>'; }).join('') + '</nav><main class="adm__main" id="admMain"></main></div>';
+    $$('.adm__nav button').forEach(function (b) { b.addEventListener('click', function () { view = b.getAttribute('data-v'); history.replaceState(null, '', '#' + view); $$('.adm__nav button').forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); }); render(); if (view !== 'dash') refreshBadges(); }); });
     render();
+    if (view !== 'dash') refreshBadges();
   }
+  /* 왼쪽 메뉴에 처리할 일 숫자 — 새 상담, 답하지 않은 문의, 전달할 경품, 처리할 신고 */
+  function setBadge(v, n) { var b = $('.adm__nav [data-v="' + v + '"] .adm__n'); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n || ''); b.setAttribute('aria-label', '처리할 일 ' + n + '건'); }
+  function badges(s) { setBadge('leads', s.leadsNew || 0); setBadge('inquiries', s.inquiriesOpen || 0); setBadge('entries', s.entriesOpen || 0); }
+  function refreshBadges() {
+    PLT.db.adminStats().then(badges, function () { });
+    if (PLT.db.cAdminList) PLT.db.cAdminList('stats').then(function (r) { setBadge('community', (r || {}).reportsOpen || 0); }, function () { });
+  }
+  function openView(v) { var b = $('.adm__nav [data-v="' + v + '"]'); if (b) b.click(); }
   function render() {
     var main = $('#admMain'); main.innerHTML = '<p class="t-muted">불러오고 있어요.</p>';
     var V = { dash: dash, bookings: bookings, members: members, entries: entries, series: series, arrivals: arrivals, box: box, inquiries: inquiries, leads: leads, market: market, regs: regs, qr: qr, tools: tools }, X = window.PLT_ADMIN_EXTRA || {};
@@ -101,7 +124,8 @@
     }).join('') + '</ul><div class="row mt-m" style="gap:8px"><a class="btn btn--ink btn--s" href="' + NAVER_PARTNER + '" target="_blank" rel="noopener">네이버 예약 관리</a>' + (B.managerSite ? '<a class="btn btn--ghost btn--s" href="' + esc(B.managerSite.replace(/\/$/, '') + '/admin') + '" target="_blank" rel="noopener">' + esc(B.manager || '쏘플파티룸') + ' 관리</a>' : '') + '</div>';
   };
   function dash(main) {
-    PLT.db.adminStats().then(function (s) {
+    need(main, PLT.db.adminStats()).then(function (s) {
+      badges(s);
       var bars = function (key, color) {
         var max = Math.max.apply(null, s.days.map(function (d) { return d[key]; }).concat([1]));
         return '<div class="bars" style="margin-bottom:26px">' + s.days.map(function (d) { return '<i style="height:' + Math.max(3, Math.round(d[key] / max * 100)) + '%;background:' + color + '" title="' + esc(PLT.fmtMD(d.date) + ' ' + d[key]) + '"><span>' + PLT.parseYmd(d.date).getDate() + '</span></i>'; }).join('') + '</div>';
@@ -109,9 +133,11 @@
       var todo = (s.leadsNew || 0) + (s.inquiriesOpen || 0) + (s.entriesOpen || 0);
       main.innerHTML = head('한눈에 보기', PLT.mode === 'demo' ? '체험 모드 숫자예요. 이 브라우저에서 만든 가입·출석·체크인만 집계돼요.' : '') +
         '<div class="kpis"><div class="kpi"><span>PASS 회원</span><b>' + PLT.num(s.members) + '</b></div><div class="kpi"><span>오늘 체크인</span><b>' + PLT.num(s.checkinsToday) + '</b></div>' +
-        '<div class="kpi"><span>오늘 출석</span><b>' + PLT.num(s.attendToday || 0) + '</b></div><div class="kpi"><span>남은 포인트</span><b>' + PLT.pt(s.pointsOutstanding || 0) + '</b><small>회원이 아직 안 쓴 포인트 합계</small></div><div class="kpi"><span>처리할 일</span><b>' + todo + '</b><small>상담 ' + (s.leadsNew || 0) + ' · 문의 ' + (s.inquiriesOpen || 0) + ' · 경품 전달 ' + (s.entriesOpen || 0) + '</small></div></div>' +
+        '<div class="kpi"><span>오늘 출석</span><b>' + PLT.num(s.attendToday || 0) + '</b></div><div class="kpi"><span>남은 포인트</span><b>' + PLT.pt(s.pointsOutstanding || 0) + '</b><small>회원이 아직 안 쓴 포인트 합계</small></div><div class="kpi"><span>처리할 일</span><b>' + todo + '</b><small><button type="button" class="link" data-go="leads">상담 ' + (s.leadsNew || 0) + '</button> · <button type="button" class="link" data-go="inquiries">문의 ' + (s.inquiriesOpen || 0) + '</button> · <button type="button" class="link" data-go="entries">경품 전달 ' + (s.entriesOpen || 0) + '</button></small></div></div>' +
         '<div class="grid g3 mt-m"><div class="panel"><h2 class="t-h4">체크인 (14일)</h2>' + bars('checkins', 'var(--pass-rail)') + '</div><div class="panel"><h2 class="t-h4">새 회원 (14일)</h2>' + bars('members', 'var(--gacha-rail)') + '</div>' +
         '<div class="panel panel--line-party"><h2 class="t-h4">파티룸 예약</h2><p class="t-small mt-s">예약은 네이버 예약으로 받고, 예약 관리와 문의는 쏘플파티룸에서 맡아요.</p>' + partyLinks() + '</div></div>';
+      $$('[data-go]', main).forEach(function (b) { b.addEventListener('click', function () { openView(b.getAttribute('data-go')); }); });
+      if (PLT.db.cAdminList) PLT.db.cAdminList('stats').then(function (r) { setBadge('community', (r || {}).reportsOpen || 0); }, function () { });
     });
   }
 
@@ -166,29 +192,32 @@
     });
   }
   function members(main) {
-    var q = '';
-    var draw = function () {
-      PLT.db.adminList('members').then(function (list) {
-        var qq = q.toLowerCase(), digits = q.replace(/\D/g, '');
-        var rows = list.filter(function (m) { return !q || ((m.nick || '') + ' ' + (m.name || '') + ' ' + (m.username || '') + ' ' + (m.email || '') + ' ' + m.code).toLowerCase().indexOf(qq) >= 0 || (digits.length >= 3 && String(m.phone || '').indexOf(digits) >= 0); });
-        var byId = {}; rows.forEach(function (m) { byId[m.id] = m; });
-        main.innerHTML = head('회원', '비밀번호 재설정 요청은 문의·고장 메뉴에 들어와요. 연락처로 본인인지 확인한 뒤 여기서 임시 비밀번호를 만들어 안내해 주세요.', '<button class="btn btn--ghost btn--s" type="button" id="mmCsv">CSV</button>') +
-          '<input class="inp" id="mmQ" placeholder="아이디, 닉네임, 이메일, 회원 코드" value="' + esc(q) + '" style="max-width:360px;height:42px">' + '<div class="mt-m">' +
-          table(['회원', '성별·연령대', '이메일', '등급', '포인트', '스탬프', '가입', '관리'], rows.map(function (m) {
-            return [esc(m.nick || m.name || '') + '<br><span class="t-micro">' + esc(whoOf(m)) + ' · ' + esc(m.code) + '</span>' + (m.mustChangePw ? '<br><span class="lb lb--warn lb--s">임시 비밀번호 발급됨</span>' : ''),
-              esc([PLT.pass.label('gender', m.gender), PLT.pass.label('age', m.ageGroup)].filter(Boolean).join(' · ') || '—'),
-              esc(m.email || '—') + ((m.consents || {}).mktEmail ? '<br><span class="t-micro">소식 받기 동의</span>' : ''),
-              esc((m.level || {}).name || ''), PLT.pt(m.points || 0), (m.stamps || 0) + '/' + (m.stampGoal || 10), esc(PLT.fmtDate(new Date(m.createdAt), false)),
-              '<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn--ghost btn--s" type="button" data-pt="' + esc(m.id) + '">포인트</button><button class="btn btn--quiet btn--s" type="button" data-stamp="' + esc(m.id) + '">스탬프+1</button>' + (m.provider === 'id' || (!m.provider && m.username) ? '<button class="btn btn--quiet btn--s" type="button" data-reset="' + esc(m.id) + '">비밀번호 재설정</button>' : '') + '</div>'];
-          }), '회원이 없어요') + '</div>';
-        $('#mmQ').addEventListener('input', PLT.debounce(function (e) { q = e.target.value.trim(); draw(); }, 250));
-        $$('[data-pt]', main).forEach(function (b) { b.addEventListener('click', function () { pointsModal(byId[b.getAttribute('data-pt')], draw); }); });
-        $$('[data-stamp]', main).forEach(function (b) { b.addEventListener('click', function () { PLT.db.adminStamp(keyOf(byId[b.getAttribute('data-stamp')])).then(function (r) { PLT.toast('스탬프를 찍었어요.' + (r.rewards && r.rewards.length ? ' 10칸 보상도 나갔어요.' : ''), 'ok'); draw(); }, function (e) { PLT.toast(e.message, 'err'); }); }); });
-        $$('[data-reset]', main).forEach(function (b) { b.addEventListener('click', function () { resetModal(byId[b.getAttribute('data-reset')], draw); }); });
-        $('#mmCsv').addEventListener('click', function () {
-          csv('members', ['닉네임', '아이디', '가입 방식', '회원 코드', '성별', '연령대', '이메일', '이메일 수신', '등급', '포인트', '가입일'], rows.map(function (m) { var c = m.consents || {}; return [m.nick, m.username || '', PROV[m.provider] || (m.phone ? '휴대폰' : ''), m.code, PLT.pass.label('gender', m.gender), PLT.pass.label('age', m.ageGroup), m.email || '', c.mktEmail ? 'Y' : 'N', (m.level || {}).name || '', m.points || 0, PLT.ymd(new Date(m.createdAt))]; }));
-        });
-      });
+    var q = '', list = [], csvOut = function () { };
+    /* 자료는 한 번 받아 두고, 검색할 때는 표만 다시 그려요 (입력 중인 칸은 건드리지 않아요) */
+    var draw = function () { need(main, PLT.db.adminList('members')).then(function (l) { list = l; paint(); }); };
+    var paint = function () {
+      var qq = q.toLowerCase(), digits = q.replace(/\D/g, '');
+      var rows = list.filter(function (m) { return !q || ((m.nick || '') + ' ' + (m.name || '') + ' ' + (m.username || '') + ' ' + (m.email || '') + ' ' + m.code).toLowerCase().indexOf(qq) >= 0 || (digits.length >= 3 && String(m.phone || '').indexOf(digits) >= 0); });
+      var byId = {}; rows.forEach(function (m) { byId[m.id] = m; });
+      if (!$('#mmList')) { main.innerHTML = head('회원', '비밀번호 재설정 요청은 문의·고장 메뉴에 들어와요. 연락처로 본인인지 확인한 뒤 여기서 임시 비밀번호를 만들어 안내해 주세요.', '<button class="btn btn--ghost btn--s" type="button" id="mmCsv">CSV</button>') +
+        '<input class="inp" id="mmQ" placeholder="아이디, 닉네임, 이메일, 회원 코드" value="' + esc(q) + '" style="max-width:360px;height:42px"><div class="mt-m" id="mmList"></div>';
+        $('#mmQ').addEventListener('input', PLT.debounce(function (e) { q = e.target.value.trim(); paint(); }, 200));
+        $('#mmCsv').addEventListener('click', function () { csvOut(); });
+      }
+      var box = $('#mmList');
+      box.innerHTML = table(['회원', '성별·연령대', '이메일', '등급', '포인트', '스탬프', '가입', '관리'], rows.map(function (m) {
+          return [esc(m.nick || m.name || '') + '<br><span class="t-micro">' + esc(whoOf(m)) + ' · ' + esc(m.code) + '</span>' + (m.mustChangePw ? '<br><span class="lb lb--warn lb--s">임시 비밀번호 발급됨</span>' : ''),
+            esc([PLT.pass.label('gender', m.gender), PLT.pass.label('age', m.ageGroup)].filter(Boolean).join(' · ') || '—'),
+            esc(m.email || '—') + ((m.consents || {}).mktEmail ? '<br><span class="t-micro">소식 받기 동의</span>' : ''),
+            esc((m.level || {}).name || ''), PLT.pt(m.points || 0), (m.stamps || 0) + '/' + (m.stampGoal || 10), esc(PLT.fmtDate(new Date(m.createdAt), false)),
+            '<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn--ghost btn--s" type="button" data-pt="' + esc(m.id) + '">포인트</button><button class="btn btn--quiet btn--s" type="button" data-stamp="' + esc(m.id) + '">스탬프+1</button>' + (m.provider === 'id' || (!m.provider && m.username) ? '<button class="btn btn--quiet btn--s" type="button" data-reset="' + esc(m.id) + '">비밀번호 재설정</button>' : '') + '</div>'];
+        }), q ? '맞는 회원이 없어요' : '회원이 없어요');
+      $$('[data-pt]', box).forEach(function (b) { b.addEventListener('click', function () { pointsModal(byId[b.getAttribute('data-pt')], draw); }); });
+      $$('[data-stamp]', box).forEach(function (b) { b.addEventListener('click', function () { PLT.db.adminStamp(keyOf(byId[b.getAttribute('data-stamp')])).then(function (r) { PLT.toast('스탬프를 찍었어요.' + (r.rewards && r.rewards.length ? ' 10칸 보상도 나갔어요.' : ''), 'ok'); draw(); }, function (e) { PLT.toast(e.message, 'err'); }); }); });
+      $$('[data-reset]', box).forEach(function (b) { b.addEventListener('click', function () { resetModal(byId[b.getAttribute('data-reset')], draw); }); });
+      csvOut = function () {
+        csv('members', ['닉네임', '아이디', '가입 방식', '회원 코드', '성별', '연령대', '이메일', '이메일 수신', '등급', '포인트', '가입일'], rows.map(function (m) { var c = m.consents || {}; return [m.nick, m.username || '', PROV[m.provider] || (m.phone ? '휴대폰' : ''), m.code, PLT.pass.label('gender', m.gender), PLT.pass.label('age', m.ageGroup), m.email || '', c.mktEmail ? 'Y' : 'N', (m.level || {}).name || '', m.points || 0, PLT.ymd(new Date(m.createdAt))]; }));
+      };
     };
     draw();
   }
@@ -196,7 +225,7 @@
   /* 포인트 응모·경품 */
   function entries(main) {
     var ST = [['applied', '응모 완료'], ['won', '당첨 · 수령 대기'], ['lost', '미당첨'], ['ready', '수령 대기'], ['done', '전달 완료'], ['cancelled', '취소 (포인트 돌려줌)']];
-    PLT.db.adminList('entries').then(function (list) {
+    need(main, PLT.db.adminList('entries')).then(function (list) {
       var rewards = PS.rewards || [];
       var known = {}; rewards.forEach(function (r) { known[r.id] = 1; });
       var others = {}; list.forEach(function (e) { if (!known[e.rewardId]) others[e.rewardId] = { id: e.rewardId, title: e.title, kind: e.kind }; });
@@ -229,7 +258,7 @@
 
   /* 가챠 상품 상태 */
   function series(main) {
-    PLT.db.adminList('subs').then(function (subs) {
+    need(main, PLT.db.adminList('subs')).then(function (subs) {
       var all = PLT.gacha.all(true);
       var opts = [['sale', '판매중'], ['low', '얼마 안 남음'], ['soldout', '품절'], ['check', '확인 필요']];
       main.innerHTML = head('가챠 상품 상태', '매장을 돌면서 상태를 바꾸면 확인 시각이 지금으로 기록돼요. 24시간이 지나면 손님 화면에 "확인 오래됨"으로 보여요. 상품 자체를 더하거나 빼는 건 data/gacha.js 에서 해요.', '<button class="btn btn--ink btn--s" type="button" id="srAll">판매중 전체 지금 확인</button>') +
@@ -244,7 +273,7 @@
 
   /* 입고 일정 */
   function arrivals(main) {
-    PLT.db.adminList('arrivals').then(function (extra) {
+    need(main, PLT.db.adminList('arrivals')).then(function (extra) {
       var all = PLT.gacha.all(true);
       main.innerHTML = head('입고 일정', '날짜와 시리즈를 넣으면 입고 캘린더에 올라가고, 그 시리즈 알림을 켠 회원에게 알림이 나가요.') +
         '<form class="panel" id="arForm" novalidate><div class="fieldrow"><div class="field"><label class="lbl" for="arDate">입고 날짜</label><input class="inp" type="date" id="arDate" value="' + PLT.addDays(PLT.ymd(), 7) + '"></div><div class="field"><label class="lbl" for="arNote">한 줄 설명</label><input class="inp" id="arNote" placeholder="예: 겨울 신상 첫 입고"></div></div>' +
@@ -260,7 +289,7 @@
 
   /* 보관함 */
   function box(main) {
-    PLT.db.adminList('box').then(function (list) {
+    need(main, PLT.db.adminList('box')).then(function (list) {
       var rows = list.filter(function (b) { return b.status === 'pickup' || b.status === 'ship'; });
       main.innerHTML = head('보관함 수령·배송', '매장 수령은 손님이 보여 주는 수령 코드를 확인하고 전달 완료로 바꿔요. 배송은 발송 후 완료로 바꿔요.') +
         table(['상품', '방식', '코드·주소', '신청', '처리'], rows.map(function (b) {
@@ -273,7 +302,7 @@
 
   /* 문의·고장 */
   function inquiries(main) {
-    PLT.db.adminList('inquiries').then(function (list) {
+    need(main, PLT.db.adminList('inquiries')).then(function (list) {
       var opts = [['open', '접수'], ['doing', '처리 중'], ['done', '완료']];
       var kindName = { party: '파티룸', gacha: '가챠샵', machine: '기기', market: '마켓', pass: 'PASS', account: '계정·비밀번호', general: '일반' };
       var contact = function (c) { c = c || ''; return /@/.test(c) ? c : PLT.phone.fmt(c); };
@@ -286,7 +315,7 @@
 
   /* 창업·제휴 상담 */
   function leads(main) {
-    PLT.db.adminList('leads').then(function (list) {
+    need(main, PLT.db.adminList('leads')).then(function (list) {
       var opts = [['new', '새 상담'], ['contacted', '연락함'], ['meeting', '미팅 잡힘'], ['won', '계약'], ['lost', '종료']];
       var kn = { general: '미정', gacha: '가챠샵', party: '파티룸', spot: 'SPOT', network: '입점', business: '기업·브랜드' };
       main.innerHTML = head('창업·제휴 상담', '영업일 2일 안에 연락하는 게 약속이에요.', '<button class="btn btn--ghost btn--s" type="button" id="ldCsv">CSV</button>') +
@@ -298,7 +327,7 @@
 
   /* 마켓·거래 */
   function market(main) {
-    Promise.all([PLT.db.adminList('posts'), PLT.db.adminList('trades')]).then(function (r) {
+    need(main, Promise.all([PLT.db.adminList('posts'), PLT.db.adminList('trades')])).then(function (r) {
       var posts = r[0], trades = r[1];
       var tl = { paid: '결제 완료', dropped: '보관함 도착·발송', done: '완료', cancelled: '취소' };
       main.innerHTML = head('마켓·거래', '허위 매물이나 연락처가 적힌 글은 숨겨요. 안전거래는 보관함에 물건이 들어오면 도착 처리해 주세요.') +
@@ -311,7 +340,7 @@
 
   /* 행사 신청 */
   function regs(main) {
-    PLT.db.adminList('regs').then(function (list) {
+    need(main, PLT.db.adminList('regs')).then(function (list) {
       var evs = NEWS.events || [];
       main.innerHTML = head('행사 신청', '행사 일정과 정원은 data/news.js 에서 바꿔요.') + evs.map(function (e) {
         var rows = list.filter(function (r) { return r.eventId === e.id; });
@@ -369,7 +398,10 @@
   $('#admOut').addEventListener('click', function () { PLT.db.adminLogout().then(login); });
   if ($('#admPw')) $('#admPw').addEventListener('click', function () { pwForm(false); });
   /* 운영자 비밀번호 재설정 메일의 링크로 돌아온 경우: 로그인을 마치고 새 비밀번호를 받아요 */
-  var recover = PLT.mode === 'live' && PLT.param('reset') && PLT.db.adminRecover ? PLT.db.adminRecover() : Promise.resolve(false);
-  recover.then(function (r) { if (r) history.replaceState(null, '', location.pathname); return r; }, function (e) { PLT.toast(e.message, 'err'); history.replaceState(null, '', location.pathname); return false; })
-    .then(function (r) { return PLT.ready.then(function () { return PLT.db.adminCheck(); }).then(function (ok) { if (ok) { shell(); if (r) pwForm(true); } else login(); }); });
+  /* 데이터 연결(PLT.db)이 준비된 뒤에 확인해야 해요. 회원 정보 확인이 실패해도 재설정은 이어 가요 */
+  PLT.ready.catch(function () { return null; }).then(function () {
+    if (PLT.offline) throw new Error('서비스에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+    return PLT.mode === 'live' && PLT.param('reset') && PLT.db.adminRecover ? PLT.db.adminRecover() : false;
+  }).then(function (r) { if (r) history.replaceState(null, '', location.pathname); return r; }, function (e) { PLT.toast(e.message, 'err'); history.replaceState(null, '', location.pathname); return false; })
+    .then(function (r) { return PLT.db.adminCheck().catch(function () { return false; }).then(function (ok) { if (ok) { shell(); if (r) pwForm(true); } else login(); }); });
 })();

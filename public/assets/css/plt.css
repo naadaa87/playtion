@@ -719,6 +719,8 @@ a.mk:hover .mk__title { color: var(--party); }
 @media (max-width: 900px) { .adm__nav button { width: auto; flex: none; } }
 .adm__nav button:hover { background: var(--paper); color: var(--ink); }
 .adm__nav button[aria-current="true"] { background: var(--ink); color: #fff; }
+.adm__n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gacha); color: #fff; font-size: 12.5px; line-height: 22px; text-align: center; }
+.adm__n[hidden] { display: none; }
 .adm__main { padding: 28px; min-width: 0; }
 @media (max-width: 620px) { .adm__main { padding: 18px 14px; } }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
