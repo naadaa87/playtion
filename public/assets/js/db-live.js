@@ -17,6 +17,7 @@
   PLT.sb = sb;
 
   var FRIENDLY = [
+    [/JWT/i, '로그인 시간이 끝났어요. 다시 로그인해 주세요.'],
     [/rate limit|too many|security purposes/i, '요청이 많아요. 잠시 뒤에 다시 시도해 주세요.'],
     [/token has expired|otp.*expired|expired|invalid.*(otp|token)|token.*invalid/i, '링크가 만료됐어요. 비밀번호 찾기를 다시 해 주세요.'],
     [/invalid login credentials/i, '아이디나 비밀번호가 맞지 않아요.'],
@@ -26,7 +27,7 @@
     [/email address .* is invalid|email_address_invalid/i, '가입 설정을 마치지 못했어요. 고객센터로 알려 주세요. (계정 주소 도메인 확인 필요)'],
     [/signups not allowed|signup.*disabled/i, '지금은 가입을 받지 않아요. 고객센터로 문의해 주세요.'],
     [/provider is not enabled|unsupported provider/i, '이 로그인 방식은 아직 연결하지 않았어요. 아이디로 가입해 주세요.'],
-    [/permission denied|not allowed|JWT/i, '권한이 없어요. 다시 로그인해 주세요.'],
+    [/permission denied|not allowed/i, '권한이 없어요. 다시 로그인해 주세요.'],
     [/Failed to fetch|NetworkError|network/i, '연결이 불안정해요. 잠시 뒤에 다시 시도해 주세요.']
   ];
   function friendly(msg) {

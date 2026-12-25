@@ -352,7 +352,7 @@ ChatGPT·Perplexity·구글 AI 개요·네이버 AI 브리핑 같은 답변형 �
 - 기록은 약 400일 뒤 저절로 지워요. 개인정보 처리 안내 3번에 이 내용을 적었어요.
 - 운영 콘솔이 숫자를 열 때는 `functions/api/stats/index.js` 가 기간별로 집계해요(같은 기간은 1분 동안 저장해 둔 결과를 써요).
 
-**대표님이 Cloudflare 에서 할 일 (10분)**
+**Cloudflare 연결 (2026.11.26 완료 · 2026.12.25 기록이 쌓이는 것 확인)** — 새로 만들 때만 아래 순서로 하세요. 실서비스에서는 운영자 로그인으로 열리므로 3번과 5번(통계 열쇠)은 필요 없어요.
 1. Cloudflare 대시보드 → **Workers & Pages → D1 SQL Database → Create** → 이름 `playtion-stats`
 2. **Workers & Pages → playtion → Settings → Bindings → Add → D1 database** → Variable name `PLT_STATS`, Database `playtion-stats` → Save
 3. 같은 Settings → **Variables and Secrets → Add** → Type **Secret**, Name `STATS_KEY`, Value 는 남이 짐작하기 어려운 긴 문장 (깃허브·채팅에 적지 않기)
@@ -405,6 +405,29 @@ ChatGPT·Perplexity·구글 AI 개요·네이버 AI 브리핑 같은 답변형 �
 **운영 콘솔·KPI**: 회원 메뉴에 아이디·가입 방식·성별·연령대·이메일과 포인트 넣기·빼기, 스탬프, 비밀번호 재설정이 생겼고, KPI 대시보드 회원 묶음에 가입 방식·성별·연령대·등급 분포가 더해졌어요. 한눈에 보기의 '남은 코인'은 '남은 포인트'와 '오늘 출석'으로 바뀌었어요.
 
 **체험 모드**에서는 모든 회원 정보가 보는 사람의 브라우저에만 저장되고, 카카오·구글은 가상 계정으로, 재설정 메일은 화면에 링크로 보여 줘요. 실서비스 설정은 6-2 를 보세요.
+
+## 0-11. 운영 콘솔 점검과 Cloudflare 설정 (2026.12.25)
+
+**운영 콘솔에서 고친 것**
+- 비밀번호 재설정 메일의 링크(`/admin/?reset=1`)를 열면 화면이 "준비하고 있어요"에서 멈추던 문제
+- 회원 검색 칸에 글자를 치는 도중 커서가 풀리던 문제
+- 로그인 시간이 끝났거나 연결이 끊겼을 때 "불러오고 있어요"에서 멈추던 문제 → 이유와 함께 다시 불러오기·다시 로그인 단추
+- CSV 를 엑셀로 열 때 손님이 적은 `=`, `+`, `-`, `@` 로 시작하는 글이 수식으로 실행될 수 있던 문제 → 앞에 `'` 를 붙여요
+- 왼쪽 메뉴에 처리할 일 숫자(새 상담, 문의, 경품 전달, 커뮤니티 신고)
+- 실서비스 연결에 실패하면 체험 모드로 바뀌어 상담·문의가 그 브라우저에만 남던 문제 → 저장을 막고 새로고침을 안내해요 (`core.js` 의 `PLT.offline`)
+
+**Cloudflare 설정 (playtion.kr)**
+
+| 설정 | 값 | 이유 |
+|---|---|---|
+| SSL/TLS → Always Use HTTPS | 켬 | http 주소를 https 로 |
+| SSL/TLS → Minimum TLS Version | 1.2 | 오래된 암호화 방식 차단 |
+| Caching → Browser Cache TTL | Respect Existing Headers | 4시간으로 덮어써서 `data/*.js` 를 고쳐도 늦게 보이던 문제 |
+| Security → Rate limiting | `/api/` 한 IP 에서 10초에 60번 넘으면 10초 차단 | 방문 기록·사진 올리기 남용 방지 |
+| DNS | SPF `v=spf1 -all`, DMARC `p=reject` | playtion.kr 을 사칭한 메일 차단. 메일 발송을 붙일 때는 그 서비스가 알려 주는 레코드를 더하고 다시 확인하세요 |
+
+`public/_headers`: HSTS 180일, 운영 콘솔 다른 사이트에 끼워 넣기 금지, `playtion.pages.dev` 는 검색 제외, CSS·JS 하루 저장(주소의 `?v=` 가 바뀌면 바로 새 파일).
+
 
 ---
 
