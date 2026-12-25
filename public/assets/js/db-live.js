@@ -42,6 +42,26 @@
       return r.data;
     });
   }
+  /* 상담·문의·행사 신청 알림 — 서버(Supabase)에 저장된 뒤, 본부의 '전체 문의'(choisijun.com)로 한 부 보내요.
+     그곳에서 매시 정각에 대표 메일로 알려 줘요. 보내지 못해도 접수는 이미 끝났으니 손님 화면은 그대로 둬요.
+     1) 브라우저에서 바로 → 2) 막히면(광고 차단·연결 문제) 우리 서버 /api/relay 를 거쳐 한 번 더 */
+  var LEAD_URL = (S.notify || {}).leadUrl || 'https://choisijun.com/api/lead';
+  function relay(kind, fields) {
+    if (/^(localhost|127\.)/.test(location.hostname) && !(S.notify || {}).leadUrl) return;
+    try {
+      var b = { kind: String(kind).slice(0, 40), page: location.pathname };
+      Object.keys(fields).forEach(function (k) { var v = fields[k]; if (v != null && String(v).trim() !== '') b[k] = String(v).slice(0, 1500); });
+      var body = JSON.stringify(b);
+      fetch(LEAD_URL, { method: 'POST', mode: 'cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: body })
+        .then(function (r) { if (!r.ok) throw new Error('relay ' + r.status); })
+        .catch(function () { return fetch('/api/relay', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: body }); })
+        .catch(function (e) { console.warn('relay', e); });
+    } catch (e) { console.warn('relay', e); }
+  }
+  var LEAD_KIND = { gacha: '가챠샵 창업', party: '파티룸 창업', spot: 'SPOT', network: '파트너스 입점', business: '기업·브랜드' };
+  var SPACE = { have: '있음', looking: '찾는 중', none: '아직 없음' };
+  var phoneFmt = function (v) { return PLT.phone.valid(v || '') ? PLT.phone.fmt(PLT.phone.clean(v)) : (v || ''); };
+
   function authed() { return sb.auth.getSession().then(function (r) { return !!(r.data && r.data.session); }); }
   function list(kind, empty) { return authed().then(function (ok) { return ok ? rpc('plt_list', { p_kind: kind }) : (empty !== undefined ? empty : []); }); }
   function no(msg) { return Promise.reject(PLT.fail(msg)); }
@@ -238,7 +258,11 @@
     seriesOverlay: function () { return rpc('plt_series_overlay'); },
     subscribe: function (seriesId) { return rpc('plt_subscribe', { p_series_id: seriesId }); },
     mySubs: function () { return list('subs'); },
-    report: function (r) { return rpc('plt_inquiry', { d: { type: 'machine', machine: r.machine || '', kind: r.kind || '', text: r.text || '', contact: r.contact || '' } }); },
+    report: function (r) {
+      return rpc('plt_inquiry', { d: { type: 'machine', machine: r.machine || '', kind: r.kind || '', text: r.text || '', contact: r.contact || '' } }).then(function (x) {
+        relay('가챠 기기 문의' + (r.kind ? ' · ' + r.kind : ''), { '연락처': phoneFmt(r.contact), '내용': r.text, '기기 번호': r.machine }); return x;
+      });
+    },
     draw: function (seriesId, count, opt) {
       return rpc('plt_draw', { p_series_id: seriesId, p_cnt: count, p_coupon_id: (opt && opt.couponId) || '' }).then(function (r) { return refreshOverlay().then(function () { return r; }); });
     },
@@ -270,10 +294,27 @@
     tradeAction: function (id, action) { return rpc('plt_trade_action', { p_id: id, p_action: action }); },
 
     /* ---------------- 행사·상담·문의 ---------------- */
-    register: function (eventId, d) { return rpc('plt_register', { p_event_id: eventId, d: d }); },
+    register: function (eventId, d) {
+      return rpc('plt_register', { p_event_id: eventId, d: d }).then(function (x) {
+        var ev = ((window.PLT_NEWS || {}).events || []).filter(function (e) { return e.id === eventId; })[0] || {}, me = PLT.me || {};
+        relay('행사 신청', { '이름': d.name || me.name || me.nick, '연락처': phoneFmt(d.phone || me.phone), '내용': d.memo, '행사': ev.title ? ev.title + (ev.date ? ' (' + ev.date + ')' : '') : eventId, '인원': d.people }); return x;
+      });
+    },
     myRegs: function () { return list('regs'); },
-    lead: function (d) { return rpc('plt_lead', { d: d }); },
-    inquiry: function (d) { return rpc('plt_inquiry', { d: d }); },
+    lead: function (d) {
+      return rpc('plt_lead', { d: d }).then(function (x) {
+        relay('창업·제휴 상담' + (LEAD_KIND[d.kind] ? ' · ' + LEAD_KIND[d.kind] : ''), {
+          '이름': d.name, '연락처': phoneFmt(d.phone), '이메일': d.email, '내용': d.message, '회사·매장': d.company, '희망 지역': d.region,
+          '면적': d.area ? d.area + '평' : '', '예산': d.budget, '공간': SPACE[d.hasSpace] || ''
+        });
+        return x;
+      });
+    },
+    inquiry: function (d) {
+      return rpc('plt_inquiry', { d: d }).then(function (x) {
+        relay('고객 문의' + (d.kind ? ' · ' + d.kind : ''), { '연락처': phoneFmt(d.contact), '내용': d.text, '기기 번호': d.machine }); return x;
+      });
+    },
     portalLogin: function () { return no('파트너 포털은 계약한 매장에 따로 열어 드려요.'); },
     portalData: function () { return no('파트너 로그인이 필요해요.'); },
 
