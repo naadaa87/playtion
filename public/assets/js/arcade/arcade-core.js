@@ -46,6 +46,9 @@
   ARC.game = function (id) { return GM[id]; };
   ARC.img = function (id, small) { return PLT.url('assets/img/arcade/ch/' + (small ? 's/' : '') + (id || 'flea') + '.webp'); };
   ARC.friendName = function (id) { return (FR[id] || {}).name || id; };
+  /* 기록에 단위 붙이기 — games[].unit (점·m·대) */
+  ARC.unit = function (game, v) { var u = (GM[game] || {}).unit || '점'; return PLT.num(v) + (u === '점' ? '' : u); };
+  ARC.shopSize = function (sh) { if (!sh || !sh.lines) return 0; var n = 0; sh.lines.forEach(function (c) { n += c || 0; }); return ((sh.branch || 1) - 1) * 600 + n; };
 
   /* ---------- 프로필 ---------- */
   function ownerId() { return PLT.me ? 'm:' + PLT.me.id : 'guest'; }
@@ -57,7 +60,7 @@
       trophies: { week: '', n: 0 }, affinity: {}, met: [], cards: [], achievements: [], stories: [],
       stats: { runs: 0, bests: 0, shares: 0, beats: 0, questsDone: 0, jumpStars: 0, mergeMaxTier: 0, mergeMaxChain: 0, sortStage: 0, dailySortDays: 0, sortStar3Streak: 0, lastStar3Day: '' },
       dailySort: {}, capsule: { day: '', got: '' }, xpDay: { day: '', run: 0, best: 0 }, affDay: { day: '' },
-      settings: { sound: true, haptic: true, cb: false, ctrl: 'touch' }, createdAt: Date.now()
+      settings: { sound: true, haptic: true, cb: false, ctrl: 'touch' }, shop: null, createdAt: Date.now()
     };
   }
   function upgrade(p) { var b = blank(); for (var k in b) if (p[k] === undefined) p[k] = b[k]; for (var s in b.stats) if (p.stats[s] === undefined) p.stats[s] = b.stats[s]; return p; }
@@ -76,9 +79,11 @@
     for (var k in g.bests) if (!p.bests[k] || g.bests[k].score > p.bests[k].score) p.bests[k] = g.bests[k];
     for (var f in g.affinity) p.affinity[f] = (p.affinity[f] || 0) + g.affinity[f];
     ['met', 'cards', 'achievements', 'stories', 'titles', 'frames', 'modes', 'days'].forEach(function (k) { (g[k] || []).forEach(function (x) { if (p[k].indexOf(x) < 0) p[k].push(x); }); });
-    for (var s in g.stats) { if (typeof g.stats[s] === 'number') p.stats[s] = /Max|Best|Stage|Streak/.test(s) ? Math.max(p.stats[s] || 0, g.stats[s]) : (p.stats[s] || 0) + g.stats[s]; }
+    for (var s in g.stats) { if (typeof g.stats[s] === 'number') p.stats[s] = /Max|Best|Stage|Streak|Camo/.test(s) ? Math.max(p.stats[s] || 0, g.stats[s]) : (p.stats[s] || 0) + g.stats[s]; }
     for (var d in g.dailySort) if (!p.dailySort[d]) p.dailySort[d] = g.dailySort[d];
     if (g.streak.count > p.streak.count) p.streak = g.streak;
+    /* 가챠샵 키우기: 더 크게 키운 가게를 남긴다 */
+    if (g.shop && (!p.shop || ARC.shopSize(g.shop) > ARC.shopSize(p.shop))) p.shop = g.shop;
     if (!p.nick && g.nick) p.nick = g.nick;
     if (g.friend && g.friend !== 'flea') p.friend = g.friend;
     g.mergedInto = ownerId(); g.mergedAt = Date.now();
@@ -115,7 +120,7 @@
       var r = ARC.rng('daily|' + day + '|' + ownerId());
       var hist = (p.daily.hist || []).slice(-6);
       var items = [A.dailyPool.join, A.dailyPool.skill, A.dailyPool.social].map(function (pool) {
-        var q = pick(r, pool, hist); var it = { id: q.id, text: q.text, type: q.type, n: q.n, game: q.game || '', prog: 0, done: false, set: [] };
+        var q = pick(r, pool, hist); var it = { id: q.id, text: q.text, type: q.type, n: q.n, game: q.game || '', key: q.key || '', prog: 0, done: false, set: [] };
         if (q.type === 'hostRuns') { var hg = (FR[p.friend] || {}).game; if (!hg || !GM[hg] || !GM[hg].open) it.text = '아무 게임이나 2판'; else it.text = FR[p.friend].name + '의 ' + GM[hg].name + ' 2판'; it.game = (hg && GM[hg] && GM[hg].open) ? hg : ''; }
         return it;
       });
@@ -137,7 +142,7 @@
     var pools = [A.dailyPool.join, A.dailyPool.skill, A.dailyPool.social][idx];
     var r = ARC.rng('swap|' + p.daily.day + '|' + ownerId() + '|' + idx);
     var q = pick(r, pools, p.daily.hist.concat([it.id]));
-    p.daily.items[idx] = { id: q.id, text: q.text, type: q.type, n: q.n, game: q.game || '', prog: 0, done: false, set: [] };
+    p.daily.items[idx] = { id: q.id, text: q.text, type: q.type, n: q.n, game: q.game || '', key: q.key || '', prog: 0, done: false, set: [] };
     p.daily.hist.push(q.id); p.daily.swapped = true; save(); PLT.toast('퀘스트를 바꿨어요.');
     PLT.emit('arcade', { kind: 'quests' });
   };
@@ -164,6 +169,8 @@
       case 'sortNoUndo': if (run && run.game === 'sort' && m.cleared && !m.undo) add(1); break;
       case 'spring': if (run && run.game === 'jump') add(m.spring || 0); break;
       case 'sortStage': if (run && run.game === 'sort' && m.cleared && m.stage) hit(m.stage); break;
+      /* 게임이 넘겨 준 meta 값이 기준을 넘었는지 (예: 숨바꼭질 stage 3, 먼지 소탕 sec 120) */
+      case 'metaOf': if (run && run.game === it.game) hit((m[it.key] || 0) >= it.n ? it.n : 0); break;
       case 'share': if (ev.kind === 'share') add(1); break;
       case 'beat': if (ev.kind === 'beat') add(1); break;
       case 'card': if (ev.kind === 'card') add(1); break;
@@ -258,7 +265,10 @@
       case 'met': return p.met.length;
       case 'affinity5': return Object.keys(p.affinity).filter(function (f) { return ARC.affinityStep(p.affinity[f]) >= 5; }).length;
       case 'streakMax': return p.streak.max || 0;
-      default: return p.stats[stat] || 0;
+      default:
+        /* '게임이름Best' 는 그 게임의 개인 최고 기록 (hideBest, shopBest, dustBest …) */
+        if (/Best$/.test(stat) && GM[stat.slice(0, -4)]) return (p.bests[stat.slice(0, -4)] || {}).score || 0;
+        return p.stats[stat] || 0;
     }
   }
   function checkAchievements(p, out) {
@@ -310,7 +320,7 @@
     var xd = p.xpDay; if (xd.run < (X.runCap || 150)) { xd.run += X.run || 10; out.xp += X.run || 10; out.runXp = X.run || 10; }
     /* 개인 최고 */
     var key = run.game + (run.mode === 'daily' ? '' : '') ; var b = p.bests[key];
-    var better = run.game === 'sort' ? false : (!b || score > b.score);
+    var better = (run.game === 'sort' || result.noBest) ? false : (!b || score > b.score);
     out.prevBest = b ? b.score : 0;
     if (better && run.game !== 'sort') {
       p.bests[key] = { score: score, at: Date.now(), seed: run.seed, mode: run.mode };
@@ -334,6 +344,8 @@
       (meta.metFriends || []).forEach(function (f) { meet(p, f, out); });
     }
     if (run.game === 'jump') { p.stats.jumpStars += meta.stars || 0; }
+    if (run.game === 'hide') { p.stats.hideCamo = Math.max(p.stats.hideCamo || 0, meta.camo || 0); (meta.metFriends || []).forEach(function (f) { meet(p, f, out); }); }
+    if (run.game === 'dust') { p.stats.dustKills = (p.stats.dustKills || 0) + (meta.kills || 0); if (meta.clear) p.stats.dustClears = (p.stats.dustClears || 0) + 1; }
     if (run.game === 'sort' && meta.cleared) {
       if (meta.stage) p.stats.sortStage = Math.max(p.stats.sortStage, meta.stage);
       if (meta.daily) {
@@ -346,7 +358,7 @@
     /* 도전장 결과 */
     if (result.challenge && result.challenge.score != null) {
       out.challenge = result.challenge;
-      var won = run.game === 'sort' ? (score > 0 && meta.moves <= result.challenge.score) : score > result.challenge.score;
+      var won = typeof result.challenge.won === 'boolean' ? result.challenge.won : (run.game === 'sort' ? (score > 0 && meta.moves <= result.challenge.score) : score > result.challenge.score);
       out.challenge.won = won;
       if (won) { p.stats.beats++; applyEvent(p, { kind: 'beat' }, out); }
       meet(p, 'fox', out);
@@ -538,12 +550,13 @@
     if (out.aff && out.aff[g.host]) pills.push(ARC.pill(ARC.friendName(g.host) + ' 친밀도 +' + out.aff[g.host], 'blue'));
     var lines = [];
     (out.quests || []).forEach(function (q) { lines.push('<li><b>' + (q.kind === 'weekly' ? '주간 퀘스트' : '퀘스트') + ' 완료</b> ' + esc(q.text) + ' ✔</li>'); });
-    (out.met || []).forEach(function (f) { lines.push('<li><b>새 친구</b> ' + esc(ARC.friendName(f)) + '를 만났어요 · 카드 획득</li>'); });
+    (out.met || []).forEach(function (f) { var nm = ARC.friendName(f), c = nm.charCodeAt(nm.length - 1), ul = (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '을' : '를'; lines.push('<li><b>새 친구</b> ' + esc(nm) + ul + ' 만났어요 · 카드 획득</li>'); });
     (out.affUp || []).forEach(function (a) { lines.push('<li><b>친밀도</b> ' + esc(ARC.friendName(a.friend)) + ' ' + a.step + '단계</li>'); });
     (out.achievements || []).forEach(function (a) { lines.push('<li><b>업적</b> ' + esc(a.name) + (a.title ? ' · 칭호 「' + esc(a.title) + '」' : '') + '</li>'); });
     (out.notes || []).forEach(function (n) { lines.push('<li>' + esc(n) + '</li>'); });
     if (out.levelUp) lines.push('<li><b>레벨 업!</b> Lv.' + out.levelUp.from + ' → Lv.' + out.levelUp.to + (out.levelUp.rewards.some(function (r) { return r.title; }) ? ' · 칭호 「' + esc(out.levelUp.rewards.filter(function (r) { return r.title; }).map(function (r) { return r.title; }).join(', ')) + '」' : '') + '</li>');
-    if (out.challenge) lines.push('<li><b>도전 결과</b> ' + esc(out.challenge.n) + ' 님 ' + (out.game === 'sort' ? out.challenge.score + '수' : PLT.num(out.challenge.score)) + ' vs 나 ' + esc(String(big)) + ' → ' + (out.challenge.won ? '<span class="arc-win">이겼어요!</span>' : '다음엔 꼭') + '</li>');
+    if (out.challenge && out.challenge.text) lines.push('<li><b>도전 결과</b> ' + esc(out.challenge.text) + ' → ' + (out.challenge.won ? '<span class="arc-win">이겼어요!</span>' : '다음엔 꼭') + '</li>');
+    else if (out.challenge) lines.push('<li><b>도전 결과</b> ' + esc(out.challenge.n) + ' 님 ' + (out.game === 'sort' ? out.challenge.score + '수' : PLT.num(out.challenge.score)) + ' vs 나 ' + esc(String(big)) + ' → ' + (out.challenge.won ? '<span class="arc-win">이겼어요!</span>' : '다음엔 꼭') + '</li>');
     var head = out.isBest ? '<div class="arc-res__tag arc-res__tag--best">새 기록!</div>' : (out.first ? '<div class="arc-res__tag">첫 기록</div>' : (opt.tag ? '<div class="arc-res__tag">' + esc(opt.tag) + '</div>' : ''));
     var body = '<div class="arc-res">' +
       '<div class="arc-res__top"><img src="' + ARC.img(opt.friend || g.host) + '" alt="">' + head + '<div class="arc-res__big">' + big + '</div><div class="arc-res__sub">' + esc(opt.sub || (g.name + (out.prevBest ? ' · 이전 최고 ' + PLT.num(out.prevBest) : ''))) + '</div></div>' +
@@ -553,7 +566,7 @@
       '</div>';
     var actions = [
       { label: opt.retryLabel || '한 판 더', kind: 'btn--primary', onClick: function () { if (opt.onRetry) opt.onRetry(); } },
-      { label: '이 판으로 도전장', kind: 'btn--pass', keep: true, onClick: function () { if (opt.onChallenge) opt.onChallenge(); return false; } },
+      { label: opt.challengeLabel || '이 판으로 도전장', kind: 'btn--pass', keep: true, onClick: function () { if (opt.onChallenge) opt.onChallenge(); return false; } },
       { label: '랭킹 보기', kind: 'btn--ghost', onClick: function () { location.href = PLT.url('arcade/rank?g=' + out.game); } }
     ];
     if (opt.onSave) actions.splice(2, 0, { label: '결과 카드 저장', kind: 'btn--ghost', keep: true, onClick: function () { opt.onSave(); return false; } });
