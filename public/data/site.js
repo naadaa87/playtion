@@ -89,6 +89,7 @@ window.PLT_SITE = {
   /* 기능 스위치 — 운영 준비가 된 것만 true */
   features: {
     onlineGacha: false,     // 온라인 뽑기 (플레이 코인 결제 — 유료 기능이라 지금은 꺼 둠)
+    playGacha: true,        // 플레이 가챠 (/gacha/play) — 플레이 포인트로 돌리는 온라인 캡슐 머신. 돈이 오가지 않아요. 규칙은 data/playgacha.js
     market: true,           // 마켓(교환·판매·구해요)
     safeTrade: false,       // (예전) 마켓 보관함 안전거래 — 결제 기능과 함께 추후 제작
     community: true,        // 커뮤니티: 자랑하기 · 교환 판매 · 문의함

@@ -845,4 +845,7 @@
     },
     adminReset: function () { db = blank(); save(); PLT.ls.del(SKEY); return ok(true); }
   };
+
+  /* 플레이 가챠(playgacha-db.js)가 체험 모드에서 같은 회원·포인트 장부를 쓰도록 내어 주는 도구 */
+  DB._kit = { me: meRaw, wallet: walletOf, ledger: ledger, note: note, save: save, data: function () { return db; } };
 })();

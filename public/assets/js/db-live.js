@@ -367,6 +367,7 @@
     adminPoints: function (key, points, memo) { return rpc('plt_admin_points', { p_key: key, p_points: parseInt(points, 10) || 0, p_memo: memo || '' }); },
     adminResetPassword: function (memberId) { return rpc('plt_admin_reset_password', { p_member: memberId }); },
     adminDraw: function (rewardId) { return rpc('plt_admin_draw', { p_reward_id: rewardId }); },
+    pgAdminStats: function () { return rpc('plt_pg_admin_stats'); },   // 플레이 가챠 운영 숫자 (supabase/playgacha.sql)
     adminSyncRules: function () { return rpc('plt_admin_sync_rules', { rules: PLT.rulesSnapshot() }); },
     adminSetKioskKey: function (store, key) { return rpc('plt_admin_set_kiosk_key', { p_store: store, p_key: key }); },
     adminReset: function () { return no('실서비스 데이터는 콘솔에서 지울 수 없어요.'); }
