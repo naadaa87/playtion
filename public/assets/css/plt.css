@@ -2550,3 +2550,7 @@ a.fm-route:hover .fm-route__go { background: var(--pass); }
 .earn-tbl td { vertical-align: middle; }
 .perks4.perks3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 860px) { .perks4.perks3 { grid-template-columns: minmax(0, 1fr); } }
+
+/* 플레이 가챠 — 오늘 무료 뽑기를 아직 안 했을 때 메뉴에 붙는 표시 (core.js 의 PLT.pgDot) */
+a.has-free::after { content: "무료"; display: inline-block; margin-left: 5px; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--pass); color: var(--ink); font-size: 10px; font-weight: 900; line-height: 15px; vertical-align: 2px; }
+.ft a.has-free::after, .pg-band a.has-free::after { content: none; }

@@ -615,10 +615,16 @@
   PLT.maskEmail = function (v) { var m = /^([^@]{0,2})[^@]*(@.*)$/.exec(String(v || '')); return m ? m[1] + '***' + m[2] : ''; };
 
   /* 서버(Supabase)가 금액·적립을 다시 계산할 때 쓰는 규칙 묶음 — 운영 콘솔에서 서버로 보냅니다 */
+  /* 플레이 가챠 — 오늘 무료 뽑기를 아직 안 했으면 메뉴의 '플레이 가챠'에 '무료' 표시 (이 브라우저 기준) */
+  PLT.pgDot = function () {
+    var free = PLT.features.playGacha !== false && PLT.ls.get('pg-daily', '') !== PLT.ymd();
+    $$('a[data-feature="playGacha"]').forEach(function (a) { a.classList.toggle('has-free', free); });
+  };
+
   PLT.rulesSnapshot = function () {
     var P0 = window.PLT_PARTY || {}, S0 = window.PLT_PASS || {}, G0 = window.PLT_GACHA || {};
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
-    return {
+    var snap = {
       version: VER,
       stations: (window.PLT_STATIONS || []).map(function (s) { return { id: s.id, code: s.code, type: s.type, name: s.name, short: s.short, max: s.max || 0, status: s.status }; }),
       party: pick(P0, ['booking', 'plans', 'basePeople', 'extraPerPerson', 'deposit', 'extraHour']),
@@ -626,6 +632,18 @@
       auth: pick(S.auth || {}, ['idDomain', 'genderRequired', 'ageRequired']),
       gacha: { series: (G0.series || []).map(function (s) { return { id: s.id, name: s.name, price: s.price, lineup: s.lineup, online: !!s.online, onlineStock: s.onlineStock || 0 }; }), online: G0.online || {}, market: pick(G0.market || {}, ['feeRate', 'feeMin']) }
     };
+    /* 플레이 가챠 — data/playgacha.js 를 불러온 화면(운영 콘솔)에서만 함께 보내요. 없으면 서버가 playgacha.sql 의 기본 규칙을 써요.
+       (tools/playgacha/build.mjs 의 snapshot 과 같은 모양) */
+    var K = window.PLT_PG;
+    if (K && K.machines) {
+      var pg = pick(K, ['name', 'season', 'cost', 'limits', 'pity', 'streak', 'pickup', 'miles', 'shards', 'prizeRules']);
+      pg.figures = (K.figures || []).map(function (f) { return { id: f.id, tier: f.tier, name: f.name }; });
+      pg.machines = K.machines.map(function (m) { return { id: m.id, name: m.name, paid: !!m.paid, pity: !!m.pity, free: m.free || 0, unlock: m.unlock || '', table: m.table }; });
+      pg.sets = (K.sets || []).map(function (s) { return { id: s.id, tier: s.tier, title: s.title, points: s.points || 0 }; });
+      pg.prizes = (K.prizes || []).map(function (p) { return { id: p.id, title: p.title, weekly: p.weekly || 0, perMember: p.perMember || 1, fallback: p.fallback || 0, value: p.value || 0, sample: !!p.sample }; });
+      snap.playgacha = pg;
+    }
+    return snap;
   };
 
   /* ------------------------------------------------------------------
@@ -749,6 +767,7 @@
     });
     /* 기능 스위치: 꺼진 기능은 숨기고, 켜진 기능은 원본에 hidden 이 있어도 보여 줘요 */
     $$('[data-feature]').forEach(function (el) { el.hidden = PLT.features[el.getAttribute('data-feature')] === false; });
+    PLT.pgDot();
     /* 숫자 꽂기: data-count="party" → 운영 중인 파티룸 수 (stations.js 를 고치면 따라 바뀜) */
     var open = PLT.stations.filter(function (s) { return s.type === 'party' && s.status !== 'closed'; });
     var counts = {
@@ -825,6 +844,7 @@
       { label: '파티룸 문의', keys: ['문의', '상담', '카톡', '카카오', '쏘플', '도어락', '비밀번호', '입실', '세금계산서', '영수증'], html: '플레이션 게임파티룸의 예약 관리와 고객 문의는 쏘플파티룸 고객센터가 함께 맡고 있어요. 상담 시간은 ' + esc(B.hours || '') + '이에요.' + kakao + ' <a href="tel:' + esc(B.phone || '') + '">' + esc(B.phone || '') + '</a>' },
       { label: '대관·다른 공간', keys: ['대관', '세미나', '행사', '워크숍', '워크샵', '단체', '스터디', '회의', '강의', '코워킹', '사무실', '디저트', '카페', '200명', '100명', '50명'], html: '게임 없이 파티만 한다면 전국 120여 곳의 쏘플파티룸, 30명이 넘는 행사는 건대 한아름 건물 2층 메가스팟(최대 200명), 세미나·스터디·코워킹은 같은 건물 4층 소셜팩토리가 맞아요. 디저트와 동네 모임은 24시간 무인카페 밍글에서.' + link('family', '패밀리 사이트 보기') },
       { label: '상가·인테리어', keys: ['상가', '점포', '부동산', '임대', '매물', '상권', '인테리어', '브랜딩', '간판', '시공', '빌딩'], html: '가게 자리와 상권분석은 오르비스 부동산 중개법인, 오래 비어 있는 상가를 살리는 일은 공백 공간백서, 브랜딩과 인테리어는 코어무드가 도와요. 가챠뽑기샵·게임파티룸 창업은 플레이션 창업·제휴에서 상담해요.' + link('family#build', '공간을 여는 사람들') },
+      { label: '플레이 가챠', keys: ['플레이 가챠', '플레이가챠', '온라인 가챠', '포인트 가챠', '데일리', '천장', '확률', '시크릿', '조각'], html: PLT.features.playGacha === false ? '플레이 가챠는 문 열 준비를 하고 있어요.' : '플레이 가챠는 플레이 포인트로 돌리는 온라인 캡슐 머신이에요. 데일리 머신은 하루에 한 번 무료이고, 머신마다 확률과 천장을 화면에 공개해요. 돈으로 돌릴 수는 없어요.' + link('gacha/play', '플레이 가챠 돌리기') },
       { label: '온라인 뽑기', keys: ['온라인', '보관함', '배송', '수령'], html: PLT.features.onlineGacha === false ? '온라인 뽑기는 아직 열지 않았어요. 지금은 건대 가챠샵에서 직접 뽑을 수 있고, 상품 찾기에서 기기 위치와 재고를 볼 수 있어요.' + link('gacha/products', '상품 찾기') : '온라인으로 뽑은 상품은 PASS 보관함에 담겨요. 건대 가챠샵에서 무료로 받거나 배송을 신청할 수 있어요.' + link('gacha/online', '온라인 뽑기') }
     ];
   };
