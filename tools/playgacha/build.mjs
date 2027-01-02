@@ -16,7 +16,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 /* 화면용 설명을 뺀, 서버 추첨에 필요한 규칙만 */
 export function snapshot(cfg) {
   const o = {};
-  for (const k of ['name', 'season', 'cost', 'limits', 'pity', 'streak', 'shards', 'prizeRules']) if (cfg[k] !== undefined) o[k] = cfg[k];
+  for (const k of ['name', 'season', 'cost', 'limits', 'pity', 'streak', 'pickup', 'miles', 'shards', 'prizeRules']) if (cfg[k] !== undefined) o[k] = cfg[k];
   o.figures = (cfg.figures || []).map((f) => ({ id: f.id, tier: f.tier, name: f.name }));
   o.machines = (cfg.machines || []).map((m) => ({ id: m.id, name: m.name, paid: !!m.paid, pity: !!m.pity, free: m.free || 0, unlock: m.unlock || '', table: m.table }));
   o.sets = (cfg.sets || []).map((s) => ({ id: s.id, tier: s.tier, title: s.title, points: s.points || 0 }));
@@ -46,6 +46,8 @@ for (const m of C.machines || []) {
   }
   if (m.paid && !m.pity) console.warn('· ' + m.name + ' 은 천장이 꺼져 있어요.');
 }
+if (C.pickup && C.pickup.epoch && new Date(C.pickup.epoch + 'T00:00:00Z').getUTCDay() !== 1) errs.push('pickup.epoch 는 월요일이어야 해요: ' + C.pickup.epoch);
+for (const mi of C.miles || []) { if (!(mi.at > 0)) errs.push('마일리지 ' + mi.id + ' 의 at 을 확인해 주세요'); if (mi.figure && !figs.some((f) => f.tier === mi.figure)) errs.push('마일리지 ' + mi.id + ': ' + mi.figure + ' 등급 피규어가 없어요'); if ((C.sets || []).some((x) => x.id === mi.id)) errs.push('마일리지 id 가 모으기 보상과 겹쳐요: ' + mi.id); }
 for (const s of C.sets || []) if (s.tier !== 'all' && !figs.some((f) => f.tier === s.tier)) errs.push('모으기 보상 ' + s.id + ' 의 등급에 피규어가 없어요');
 if (errs.length) { console.error('규칙을 확인해 주세요:\n - ' + errs.join('\n - ')); process.exit(1); }
 
@@ -85,9 +87,11 @@ if (process.argv.includes('--sim')) {
   const N = 200000;
   for (const m of C.machines) {
     const st = { owned: {}, shards: 0, pityR: 0, pityS: 0 };
+    const pickup = cfg.pickupNow(), byFig = {};
     const count = {}; let pts = 0, forcedR = 0, forcedS = 0, maxGap = 0, gap = 0;
     for (let i = 0; i < N; i++) {
-      const r = roll(m, st, { streakHit: false, prizeOk: () => true });
+      const r = roll(m, st, { streakHit: false, pickup, prizeOk: () => true });
+      if (r.kind === 'figure') byFig[r.id] = (byFig[r.id] || 0) + 1;
       const k = r.kind === 'figure' ? 'figure:' + r.tier : r.kind === 'points' ? 'points:' + r.points : 'prize:' + r.id;
       count[k] = (count[k] || 0) + 1;
       if (r.kind === 'points') pts += r.points;
@@ -95,6 +99,7 @@ if (process.argv.includes('--sim')) {
       if (r.kind === 'figure' && r.tier !== 'n') { maxGap = Math.max(maxGap, gap); gap = 0; } else gap++;
     }
     console.log('\n[' + m.name + '] ' + N.toLocaleString() + '번' + (m.pity ? ` · 천장으로 나온 레어 이상 ${forcedR}번, 시크릿 ${forcedS}번 · 레어 이상이 안 나온 가장 긴 구간 ${maxGap}번` : ''));
+    if (!m.pity) for (const o of cfg.odds(m, pickup)) if (o.kind === 'figure' && o.pick) console.log('  픽업 ' + o.pick.padEnd(12) + ' 공개 ' + pct(o.pickPct).padStart(8) + '  실제 ' + pct((byFig[o.pick] || 0) / N * 100).padStart(8) + '   (그 외 한 종류마다 공개 ' + pct(o.each) + ')');
     for (const o of cfg.odds(m)) {
       const k = o.kind === 'figure' ? 'figure:' + o.tier : o.kind === 'points' ? 'points:' + o.points : 'prize:' + o.prize;
       console.log('  ' + o.label.padEnd(18) + ' 공개 ' + pct(o.pct).padStart(8) + '  실제 ' + pct((count[k] || 0) / N * 100).padStart(8));

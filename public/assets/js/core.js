@@ -615,6 +615,12 @@
   PLT.maskEmail = function (v) { var m = /^([^@]{0,2})[^@]*(@.*)$/.exec(String(v || '')); return m ? m[1] + '***' + m[2] : ''; };
 
   /* 서버(Supabase)가 금액·적립을 다시 계산할 때 쓰는 규칙 묶음 — 운영 콘솔에서 서버로 보냅니다 */
+  /* 플레이 가챠 — 오늘 무료 뽑기를 아직 안 했으면 메뉴의 '플레이 가챠'에 '무료' 표시 (이 브라우저 기준) */
+  PLT.pgDot = function () {
+    var free = PLT.features.playGacha !== false && PLT.ls.get('pg-daily', '') !== PLT.ymd();
+    $$('a[data-feature="playGacha"]').forEach(function (a) { a.classList.toggle('has-free', free); });
+  };
+
   PLT.rulesSnapshot = function () {
     var P0 = window.PLT_PARTY || {}, S0 = window.PLT_PASS || {}, G0 = window.PLT_GACHA || {};
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
@@ -630,7 +636,7 @@
        (tools/playgacha/build.mjs 의 snapshot 과 같은 모양) */
     var K = window.PLT_PG;
     if (K && K.machines) {
-      var pg = pick(K, ['name', 'season', 'cost', 'limits', 'pity', 'streak', 'shards', 'prizeRules']);
+      var pg = pick(K, ['name', 'season', 'cost', 'limits', 'pity', 'streak', 'pickup', 'miles', 'shards', 'prizeRules']);
       pg.figures = (K.figures || []).map(function (f) { return { id: f.id, tier: f.tier, name: f.name }; });
       pg.machines = K.machines.map(function (m) { return { id: m.id, name: m.name, paid: !!m.paid, pity: !!m.pity, free: m.free || 0, unlock: m.unlock || '', table: m.table }; });
       pg.sets = (K.sets || []).map(function (s) { return { id: s.id, tier: s.tier, title: s.title, points: s.points || 0 }; });
@@ -761,6 +767,7 @@
     });
     /* 기능 스위치: 꺼진 기능은 숨기고, 켜진 기능은 원본에 hidden 이 있어도 보여 줘요 */
     $$('[data-feature]').forEach(function (el) { el.hidden = PLT.features[el.getAttribute('data-feature')] === false; });
+    PLT.pgDot();
     /* 숫자 꽂기: data-count="party" → 운영 중인 파티룸 수 (stations.js 를 고치면 따라 바뀜) */
     var open = PLT.stations.filter(function (s) { return s.type === 'party' && s.status !== 'closed'; });
     var counts = {
