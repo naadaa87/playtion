@@ -2,8 +2,11 @@
 # 검색엔진과 AI 검색(답변 엔진)이 공개 페이지를 읽어 가는 것을 환영해요.
 # 회원 화면, 운영 콘솔, 서버 기능만 막아 둬요.
 # AI 검색용 요약: https://playtion.kr/llms.txt
+# AI 에이전트용 안내: https://playtion.kr/ai/ (페이지별 마크다운, 사실 데이터, MCP 서버 https://playtion.kr/mcp)
+# 공개 페이지는 검색, AI 답변, AI 학습에 모두 써도 돼요.
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /404
 Disallow: /gacha/m

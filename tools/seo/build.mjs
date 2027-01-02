@@ -27,6 +27,7 @@ import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PAGES, SECTIONS } from './pages.mjs';
+import { makeExtras } from './extras.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUB = path.join(ROOT, 'public');
@@ -618,6 +619,7 @@ function faqFor(kind) {
   if (kind === 'gacha') return D.gacha.faq || [];
   if (kind === 'pass') return D.pass.faq || [];
   if (kind === 'partnerGacha') return (D.partner.gacha || {}).faq || [];
+  if (kind === 'all') return [].concat(D.gacha.faq || [], P.faq || [], D.pass.faq || []);
   return [];
 }
 /* 페이지마다 붙일 관련 글 (카테고리 또는 글 주소) */
@@ -638,12 +640,12 @@ const RELATED_ON = {
   'partner/spot.html': ['shop-in-shop-gacha-zone', 'gacha-host-model', 'gacha-machine-price'],
   'partner/business.html': ['team-dinner-second-round', 'mt-club-afterparty'],
   'arcade/index.html': ['capsule-web-games'],
-  'index.html': ['year-end-party-room', 'what-is-gacha', 'gacha-shop-startup-cost']
+  'index.html': ['sinchon-party-room-guide', 'what-is-gacha', 'gacha-shop-startup-cost']
 };
 function updateExisting(arts) {
   const files = execSync('find . -name "*.html"', { cwd: PUB }).toString().trim().split('\n').map((f) => f.replace(/^\.\//, '')).sort();
   for (const rel of files) {
-    if (/^magazine\//.test(rel) || /^(en|ja)\//.test(rel) || /^party\/(sinchon|sinchon-\d|kondae-mini)\.html$/.test(rel) || rel === 'admin/index.html') continue;
+    if (/^magazine\//.test(rel) || /^(en|ja)\//.test(rel) || /^party\/(sinchon|sinchon-\d|kondae-mini)\.html$/.test(rel) || rel === 'admin/index.html' || /^friends\//.test(rel) || /^(guide|press|ai)\/index\.html$/.test(rel)) continue;
     let html = read(rel), orig = html;
     const depth = depthOf(rel), m = PAGES[rel] || {};
     const isNoindex = m.noindex || /<meta name="robots" content="noindex/.test(orig);
@@ -807,7 +809,7 @@ function buildSitemap(arts) {
     const cf = /^\/magazine\/$|^\/$|^\/news$/.test(loc) ? 'weekly' : 'monthly';
     /* 대표 이미지(이미지 검색)와 언어별 대체 주소 */
     const st0 = parties().find((s) => '/party/' + s.slug === loc);
-    const imgs = art ? [art.image] : st0 ? [st0.img] : /^\/(gacha\/(visit)?|en\/|ja\/)$/.test(loc) ? [gachaStore().img || 'gacha/front.webp'] : [];
+    const imgs = art ? [art.image] : st0 ? [st0.img] : /^\/(gacha\/(visit)?|en\/|ja\/)$/.test(loc) ? [gachaStore().img || 'gacha/front.webp'] : EX.sitemapImages(loc);
     const imgXml = imgs.filter(Boolean).map((x) => '<image:image><image:loc>' + SITE + '/assets/img/' + x + '</image:loc></image:image>').join('');
     const altXml = INTL_ALT.some((x) => x[1] === SITE + loc) ? INTL_ALT.map((x) => '<xhtml:link rel="alternate" hreflang="' + x[0] + '" href="' + x[1] + '"/>').join('') : '';
     urls.push('  <url><loc>' + SITE + loc + '</loc><lastmod>' + lastmod + '</lastmod><changefreq>' + cf + '</changefreq><priority>' + pr + '</priority>' + imgXml + altXml + '</url>');
@@ -817,6 +819,8 @@ function buildSitemap(arts) {
 }
 
 /* ------------------------------------------------------------------ 실행 */
+/* 캐릭터·이용 가이드·미디어 키트·AI 안내와 AI 가 읽는 자료는 extras.mjs 가 만들어요 */
+const EX = makeExtras({ D, P, B, SITE, PUB, ROOT, TODAY, VER, read, write, esc, won, up, shell, breadcrumb, ldScript, faqLd, faqFor, markdown, frontMatter, parties, gachaStore, minPrice, maxPrice, imgSize });
 const arts = loadArticles();
 buildArticles(arts);
 buildMagazineIndex(arts);
@@ -826,6 +830,9 @@ buildSinchon(arts);
 const intl = loadIntl();
 buildIntl(intl);
 updateExisting(arts);
+const ex1 = EX.build();
 buildLlms(arts, intl);
+const ex2 = EX.finish();
 const n = buildSitemap(arts);
+console.log('캐릭터 ' + ex1.friends + '명 · 안내 글 ' + ex1.pages + '개 · 메뉴 연결 ' + ex2.nav + '개 화면 · 마크다운 ' + ex2.docs + '개 · 자주 묻는 질문 ' + ex2.faqs + '개');
 console.log('글 ' + arts.length + '편 · 지점 페이지 ' + parties().filter((s) => s.slug).length + '개 · 외국어 안내 ' + intl.length + '개 · 사이트맵 ' + n + '개 주소 · llms.txt (' + TODAY + ')');

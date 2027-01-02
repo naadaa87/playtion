@@ -517,6 +517,60 @@ ChatGPT·Perplexity·구글 AI 개요·네이버 AI 브리핑 같은 답변형 �
 
 파일: `public/gacha/play.html`, `public/data/playgacha.js`, `public/assets/css/playgacha.css`, `public/assets/js/playgacha-db.js`(추첨 엔진·연결), `public/assets/js/pages/playgacha.js`(화면·연출), `public/assets/js/pages/admin-playgacha.js`, `supabase/playgacha.sql`, `tools/playgacha/build.mjs`. 자산 버전은 `20270102-playgacha02`.
 
+## 0-16. 캐릭터 페이지 · 이용 가이드 · 미디어 키트 · AI 연결 (2027.1.2)
+
+브랜드와 캐릭터, 기능을 더 잘 알리고 AI 검색과 AI 에이전트가 플레이션을 정확히 읽고 문의까지 남길 수 있게 했습니다.
+
+**새로 생긴 화면**
+
+| 주소 | 내용 | 고치는 곳 |
+|---|---|---|
+| `/friends/` `/friends/<이름>` | 캐릭터 소개 — 플리와 캡슐 타운 친구 14명. 한 명에 한 쪽씩 | `public/data/friends.js` (이름·대사는 `data/arcade.js`) |
+| `/friends/test` | 캐릭터 테스트 — 일곱 가지를 고르면 닮은 친구를 알려 주고, 결과를 보낼 수 있음 | `data/friends.js` 의 `quiz` |
+| `/guide/` | 이용 가이드 — 가챠샵 이용 순서, 파티룸 예약 순서, PASS, 플레이 가챠, 커뮤니티, 오락실 | `content/pages/guide.md` |
+| `/press/` | 미디어 키트 — 소개 문구(한·영·일), 이름 쓰는 법, 로고·캐릭터 내려받기, 브랜드 색 | `content/pages/press.md` |
+| `/ai/` | AI 안내 — AI에게 물어보기 버튼, 핵심 사실, AI가 읽는 자료와 MCP 서버 안내 | `content/pages/ai.md` |
+
+- 캐릭터 이야기(친밀도 5단계에 열리는 글)는 오락실 도감의 보상이라 소개 페이지에는 싣지 않았습니다.
+- 캐릭터 이름은 오락실과 같은 가칭입니다. 이름을 바꾸면 `data/arcade.js` 만 고치고 빌드하면 됩니다. 주소(`slug`)는 `data/friends.js` 에 있고, 바꾸면 예전 주소가 끊기니 그대로 두는 것을 권합니다.
+- 오락실에 게임이 늘어 캐릭터가 맡는 게임이 바뀌면 `data/friends.js` 의 `duty`(맡은 일) 한 줄을 같이 고쳐 주세요. 게임 바로 가기 버튼은 `arcade.js` 를 보고 알아서 붙습니다.
+- 메뉴에 "캐릭터"(플레이션 묶음), "이용 가이드"(고객센터 앞), 맨 아래에 "미디어 키트 · AI 안내"가 추가됐습니다.
+- 홈 첫 화면에 "처음이라면 여기부터" 네 칸, 브랜드 이야기의 캐릭터 그림에 소개 페이지 연결, 챗봇에 "캐릭터 · 오락실 · 처음이에요" 답을 더했습니다.
+
+**AI가 읽는 자료 — 빌드할 때 자동으로 만들어져요**
+
+| 주소 | 내용 |
+|---|---|
+| `<페이지 주소>.md` | 공개 페이지마다 꾸밈 없이 글만 담은 마크다운. `Accept: text/markdown` 으로 요청해도 같은 내용 |
+| `/playtion.json` | 회사·매장·요금·멤버십·캐릭터를 담은 사실 데이터 |
+| `/ai/kb.json` | MCP 서버의 검색용 자료 (검색엔진에는 노출 안 함) |
+| `/llms.txt` | 캐릭터·가이드·AI 안내·영문 요약을 더함 |
+| `/.well-known/mcp/server-card.json` `/.well-known/agent-skills/index.json` `/.well-known/api-catalog` | AI 에이전트가 이 사이트의 연결 방법을 찾는 표준 위치 |
+| `/robots.txt` | `Content-Signal: search=yes, ai-input=yes, ai-train=yes` — 검색, AI 답변 인용, AI 학습을 모두 허용한다는 표시 |
+
+AI 학습까지 허용하고 싶지 않으면 `robots.txt` 의 `ai-train=yes` 를 `ai-train=no` 로 바꾸면 됩니다.
+
+**MCP 서버 — `https://playtion.kr/mcp`**
+
+MCP를 지원하는 AI 앱(Claude, ChatGPT 등)의 커넥터 설정에 위 주소를 넣으면 AI가 플레이션 정보를 직접 조회합니다. 로그인이나 키는 없습니다. 코드는 `functions/mcp.js`, 도구 설명은 `functions/_mcp_tools.json`.
+
+| 도구 | 하는 일 |
+|---|---|
+| `playtion_info` | 브랜드·가챠샵·파티룸·PASS·창업·캐릭터·연락처 |
+| `playtion_party_rooms` | 인원·날짜에 맞는 지점과 그날 요금, 네이버 예약 주소 (예약 자체는 하지 않음) |
+| `playtion_search` `playtion_read_page` | 홈페이지 글과 자주 묻는 질문 검색, 한 페이지 읽기 |
+| `playtion_submit_inquiry` | 이용자가 동의하면 문의·창업 상담 접수 |
+
+문의 접수는 홈페이지 양식과 같은 곳에 저장됩니다. 창업 상담은 운영 콘솔의 상담 신청, 나머지는 문의 목록에 "AI 에이전트 · …"로 들어오고, 본부 '전체 문의'에도 "AI 문의 · …"로 한 부 갑니다. 남용을 막으려고 동의(`consent`)가 없으면 받지 않고, 웹 페이지에서 몰래 부르는 요청은 거절하며, 같은 곳에서 1시간에 3건, 전체 하루 40건까지만 받습니다(Cloudflare D1 `PLT_STATS` 의 `agent_rl` 표, 자동 생성). 끄고 싶으면 `functions/_mcp_tools.json` 에서 `playtion_submit_inquiry` 항목을 지우면 됩니다.
+
+**알아 둘 것**
+
+- `functions/_middleware.js` 가 모든 페이지 요청을 한 번 거칩니다(마크다운 응답과 안내 헤더 때문). Cloudflare 무료 요금제는 서버 기능 호출이 하루 10만 번까지라, 하루 방문이 수만 건으로 늘면 Workers 유료(월 5달러)로 올리거나 이 파일을 지워 주세요. 지워도 `.md` 주소와 MCP 서버는 그대로 동작합니다. 이미지·CSS·JS 는 `public/_routes.json` 에서 빼 두어 호출 수에 들어가지 않습니다.
+- 미디어 키트의 이미지 사용 기준(기사·블로그·SNS 소개는 자유, 상품 제작·광고 등 상업적 사용은 사전 문의)은 기본값으로 적어 둔 것입니다. 기준이 다르면 `content/pages/press.md` 를 고쳐 주세요.
+- 캐릭터 공유 이미지는 `python3 tools/friends/og.py`, 미디어 키트용 PNG 로고는 `node tools/friends/logos.mjs` 로 다시 만듭니다.
+
+파일: `public/data/friends.js`, `public/assets/js/pages/friends.js`, `content/pages/*.md`, `tools/seo/extras.mjs`(캐릭터·안내 글·마크다운·사실 데이터·메뉴 연결을 만드는 곳, `build.mjs` 가 부름), `functions/mcp.js`, `functions/_mcp_tools.json`, `functions/_middleware.js`, `public/_routes.json`
+
 ## 들어 있는 화면
 
 | 구역 | 주소 | 내용 |
@@ -542,7 +596,7 @@ public/      홈페이지 화면 전체. Cloudflare가 이 폴더를 그대로 �
   assets/    디자인, 기능 코드, 사진
 functions/   서버 기능 4개 — 결제 승인, 로그인 문자, 알림 발송, 연결 상태 확인
 supabase/    실서비스 데이터베이스 설치 파일 4개 (schema · seed · community · notify)
-content/     매거진 글(magazine/)과 지점 페이지 소개 글(stations/) 원고 — 마크다운
+content/     매거진 글(magazine/), 지점 페이지 소개 글(stations/), 안내 글(pages/ — 이용 가이드·미디어 키트·AI 안내) 원고 — 마크다운
 tools/seo/   검색 노출 도구 — build.mjs(페이지·글·사이트맵·RSS 만들기), prerender.mjs(본문 미리 그리기), pages.mjs(페이지별 제목·설명)
 README.md    지금 읽는 설명서
 ```

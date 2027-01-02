@@ -53,3 +53,22 @@ https://playtion.pages.dev/*
 
 /robots.txt
   Content-Type: text/plain; charset=utf-8
+
+/playtion.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/ai/kb.json
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
