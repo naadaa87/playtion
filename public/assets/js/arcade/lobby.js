@@ -1,6 +1,6 @@
 /* =====================================================================
    PLAYTION ARCADE — 오락실 로비 (lobby.js)
-   내 레벨·연속 출석·오늘의 캡슐, 오늘의 퀘스트, 오락기 여섯 대, 이번 주 트로피, 도감 미리보기
+   내 레벨·연속 출석·오늘의 캡슐, 오늘의 퀘스트, 오락기(data/arcade.js 의 games), 이번 주 트로피, 도감 미리보기
    ===================================================================== */
 (function () {
   'use strict';
@@ -55,8 +55,8 @@
   function cabs(p) {
     $('#arcCabs').innerHTML = (A.games || []).map(function (g) {
       var host = ARC.friend(g.host), best = p.bests[g.id];
-      var bestTxt = g.id === 'sort' ? (p.dailySort[ARC.day()] ? '오늘 ' + p.dailySort[ARC.day()].moves + '수 · ' + '★'.repeat(p.dailySort[ARC.day()].stars) : '오늘의 문제 #' + ARC.dayNo() + ' 아직') : (best ? '내 최고 ' + PLT.num(best.score) + (g.id === 'jump' ? 'm' : '점') : '아직 기록 없음');
-      var inner = '<div class="arc-cab__mq">' + esc(g.name) + '</div>' + (g.open ? '' : '<span class="arc-cab__soon">' + esc(g.stage) + ' 준비 중</span>') +
+      var bestTxt = g.id === 'sort' ? (p.dailySort[ARC.day()] ? '오늘 ' + p.dailySort[ARC.day()].moves + '수 · ' + '★'.repeat(p.dailySort[ARC.day()].stars) : '오늘의 문제 #' + ARC.dayNo() + ' 아직') : (best ? (g.bestLabel || '내 최고') + ' ' + PLT.num(best.score) + (g.unit || '점') : '아직 기록 없음');
+      var inner = '<div class="arc-cab__mq">' + esc(g.name) + '</div>' + (g.open ? (g.isNew ? '<span class="arc-cab__new">NEW</span>' : '') : '<span class="arc-cab__soon">' + esc(g.stage) + ' 준비 중</span>') +
         '<div class="arc-cab__sc"><img src="' + ARC.img(g.host) + '" alt=""></div><div class="arc-cab__cp"><i style="background:#F2242B"></i><i style="background:#063BCC"></i><i style="background:#FFD51C"></i><b></b></div>' +
         '<div class="arc-cab__body"><div class="arc-cab__host">' + esc(host.name) + '의 오락기</div><div class="arc-cab__desc">' + esc(g.desc) + '</div><div class="arc-cab__meta">' + ARC.pill(esc(g.genre), 'ghost') + ARC.pill('한 판 ' + esc(g.time), 'ghost') + '</div>' + (g.open ? '<div class="arc-cab__best">' + esc(bestTxt) + '</div>' : '') + '</div>';
       return g.open ? '<a class="arc-cab arc-cab--' + g.color + '" href="' + PLT.url(g.path) + '">' + inner + '</a>' : '<button type="button" class="arc-cab arc-cab--' + g.color + ' arc-cab--soon" data-soon="' + g.id + '">' + inner + '</button>';

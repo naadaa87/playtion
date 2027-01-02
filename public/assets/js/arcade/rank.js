@@ -7,13 +7,14 @@
   'use strict';
   var PLT = window.PLT, ARC = window.ARC, A = window.PLT_ARCADE, $ = PLT.$, $$ = PLT.$$, esc = PLT.esc;
   var game = PLT.param('g') || 'merge', period = 'week';
-  var GAMES = [['merge', '캡슐 머지'], ['sort', '캡슐 정리'], ['jump', '토토 점프'], ['trophy', '이번 주 트로피']];
+  var GAMES = (A.games || []).filter(function (g) { return g.open; }).map(function (g) { return [g.id, g.name]; }).concat([['trophy', '이번 주 트로피']]);
+  if (!GAMES.some(function (g) { return g[0] === game; })) game = 'merge';
   function periods() {
     if (game === 'trophy') return [['week', '이번 주']];
     if (game === 'sort') return [['daily', '오늘의 문제 #' + ARC.dayNo()], ['week', '이번 주 푼 날'], ['all', '역대 푼 날']];
     return [['week', '이번 주'], ['all', '역대']];
   }
-  function unit(v) { return game === 'jump' ? v + 'm' : game === 'sort' ? (period === 'daily' ? v + '수' : v + '일') : game === 'trophy' ? v + '개' : PLT.num(v); }
+  function unit(v) { return game === 'sort' ? (period === 'daily' ? v + '수' : v + '일') : game === 'trophy' ? v + '개' : ARC.unit(game, v); }
   function render() {
     $('#rkGames').innerHTML = GAMES.map(function (g) { return '<button type="button" class="chip" data-g="' + g[0] + '" aria-pressed="' + (g[0] === game) + '">' + g[1] + '</button>'; }).join('');
     var ps = periods(); if (!ps.some(function (x) { return x[0] === period; })) period = ps[0][0];
@@ -26,7 +27,7 @@
     var asc = game === 'sort' && period === 'daily';
     all.sort(function (a, b) { return asc ? a.v - b.v : b.v - a.v; });
     var head = GAMES.filter(function (g) { return g[0] === game; })[0][1] + ' · ' + ps.filter(function (x) { return x[0] === period; })[0][1];
-    var note = game === 'trophy' ? '판을 끝낼 때마다 결과에 따라 트로피 1~5개 · 일요일 22시 마감' : game === 'sort' && period === 'daily' ? '적은 수가 먼저, 같으면 짧은 시간' : '개인 최고 기록';
+    var note = game === 'trophy' ? '판을 끝낼 때마다 결과에 따라 트로피 1~5개 · 일요일 22시 마감' : game === 'sort' && period === 'daily' ? '적은 수가 먼저, 같으면 짧은 시간' : game === 'shop' ? '가게 규모 · 600대를 채우면 다음 지점' : '개인 최고 기록';
     $('#rkBoard').innerHTML = '<div class="arc-board__head"><span>' + esc(head) + '</span><small>' + esc(note) + '</small></div>' +
       (all.length ? all.map(function (r, i) {
         return '<div class="arc-rk' + (r.me ? ' is-me' : '') + (r.ghost ? ' is-ghost' : '') + '"><span class="arc-rk__n">' + (i + 1) + '</span>' + ARC.avatar(r.friend, r.frame, 32) + '<span class="arc-rk__name">' + esc(r.nick) + (r.me ? ' (나)' : '') + (r.ghost ? ' <small>타운 친구 · 연습 상대</small>' : (r.guest && !r.me ? ' <small>게스트</small>' : '')) + (r.title ? ' <small>' + esc(r.title) + '</small>' : '') + '</span>' + (r.extra ? '<span class="t-micro">' + esc(r.extra) + '</span>' : '') + '<span class="arc-rk__v">' + unit(r.v) + '</span></div>';

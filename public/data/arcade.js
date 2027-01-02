@@ -26,17 +26,21 @@ window.PLT_ARCADE = {
     { id: "gachabot", name: "가챠봇", en: "GACHA ROBOT",   role: "오락실 안내",             line: "처음이면 내가 길을 알려 줄게.", game: "" },
     { id: "star",     name: "스타",   en: "STAR BUDDY",    role: "오늘의 퀘스트",           line: "오늘 할 일 세 개, 보드에 걸어 뒀어!", game: "" },
     { id: "daruma",   name: "다루",   en: "DARUMA",        role: "연속 출석",               line: "넘어져도 다시 일어나면 돼.", game: "" },
-    { id: "cat",      name: "복냥",   en: "LUCKY CAT",     role: "오늘의 캡슐",             line: "하루 한 번, 복 들어가는 캡슐이야.", game: "" },
-    { id: "tiger",    name: "호랑",   en: "TIGER",         role: "크루 · 지점 대항전 (준비 중)", line: "우리 편 모여라!", game: "" },
-    { id: "moonjar",  name: "달항",   en: "MOON JAR",      role: "꾸미기",                 line: "오늘은 어떤 테두리로 할까?", game: "" },
+    { id: "cat",      name: "복냥",   en: "LUCKY CAT",     role: "오늘의 캡슐 · 가챠샵 키우기", line: "하루 한 번, 복 들어가는 캡슐이야.", game: "shop" },
+    { id: "tiger",    name: "호랑",   en: "TIGER",         role: "먼지 소탕 · 크루 (준비 중)", line: "우리 편 모여라!", game: "dust" },
+    { id: "moonjar",  name: "달항",   en: "MOON JAR",      role: "꾸미기 · 캡슐 숨바꼭질",   line: "오늘은 어떤 테두리로 할까?", game: "hide" },
     { id: "goblin",   name: "두리",   en: "GOBLIN",        role: "공정 심판",               line: "이상한 기록은 내가 본다.", game: "" }
   ],
 
   /* 오락기 */
   games: [
-    { id: "merge", name: "캡슐 머지", host: "flea",    color: "red",    genre: "합치기 퍼즐",   time: "3~8분",   open: true,  desc: "같은 캡슐을 합쳐 황금 플리를 만들어요.", path: "arcade/merge" },
+    { id: "merge", name: "캡슐 머지", host: "flea",    color: "red",    genre: "합치기 퍼즐",   time: "3~8분",   open: true,  unit: "점", desc: "같은 캡슐을 합쳐 황금 플리를 만들어요.", path: "arcade/merge" },
     { id: "sort",  name: "캡슐 정리", host: "tanuki",  color: "blue",   genre: "하루 한 문제",  time: "1~3분",   open: true,  desc: "매일 아침 5시, 모두에게 같은 문제가 나와요.", path: "arcade/sort" },
-    { id: "jump",  name: "토토 점프", host: "rabbit",  color: "yellow", genre: "위로 점프",     time: "1~3분",   open: true,  desc: "가챠 기계를 밟고 별빛 하늘까지.", path: "arcade/jump" },
+    { id: "jump",  name: "토토 점프", host: "rabbit",  color: "yellow", genre: "위로 점프",     time: "1~3분",   open: true,  unit: "m", desc: "가챠 기계를 밟고 별빛 하늘까지.", path: "arcade/jump" },
+    /* 2027.1 인디 셀렉션 — 요즘 인디게임의 재미를 캡슐 타운으로 옮긴 신작 세 대 (isNew 는 로비의 NEW 딱지) */
+    { id: "hide",  name: "캡슐 숨바꼭질", host: "moonjar", color: "yellow", genre: "칠하고 숨기",   time: "1~3분",   open: true,  isNew: true, unit: "점", desc: "가챠샵 벽에 숨은 친구를 찾고, 직접 칠해서 숨어 봐요.", path: "arcade/hide" },
+    { id: "shop",  name: "가챠샵 키우기", host: "cat",     color: "red",    genre: "방치형 키우기", time: "20초",       open: true, isNew: true, unit: "대", bestLabel: "내 가게", desc: "기계 한 대로 시작해 600대를 채워요. 자리를 비워도 쌓여요.", path: "arcade/shop" },
+    { id: "dust",  name: "먼지 소탕",   host: "tiger",   color: "blue",   genre: "생존 액션",     time: "최대 5분", open: true,  isNew: true, unit: "점", desc: "밤의 캡슐 타운에 몰려온 먼지를 아침까지 치워요.", path: "arcade/dust" },
     { id: "tower", name: "탑 쌓기",   host: "windbot", color: "ink",    genre: "원터치 타이밍", time: "30초~2분", open: false, stage: "2차", desc: "딱 맞는 순간에 눌러 블록을 쌓아요.", path: "" },
     { id: "party", name: "파티쇼",    host: "octo",    color: "red",    genre: "2~8명 실시간",  time: "10~15분", open: false, stage: "2차", desc: "큰 화면 하나, 휴대폰 여러 대.", path: "" },
     { id: "battle", name: "퀵 배틀",  host: "fox",     color: "blue",   genre: "1:1 대결",     time: "2분",     open: false, stage: "3차", desc: "같은 문제를 동시에 풀어요.", path: "" }
@@ -61,7 +65,10 @@ window.PLT_ARCADE = {
   trophy: {
     merge: [800, 1500, 2500, 4000],  // 이 점수를 넘길 때마다 +1 (최소 1)
     sort:  [1, 2, 3, 4],             // 별 1~3 → 1~3, 별 3 + 기준 수 이내 4, 하루 첫 풀이 +1
-    jump:  [60, 120, 200, 320]       // 높이(m)
+    jump:  [60, 120, 200, 320],      // 높이(m)
+    hide:  [500, 1100, 1900, 3000],  // 찾기 점수
+    shop:  [30, 120, 300, 600],      // 가게 규모(대)
+    dust:  [300, 900, 1800, 3000]    // 소탕 점수
   },
 
   /* 연속 출석 — 다루 */
@@ -129,7 +136,10 @@ window.PLT_ARCADE = {
       { id: "d_cap",    text: "복냥의 오늘의 캡슐 열기",       type: "capsule",     n: 1 },
       { id: "d_host2",  text: "동반 캐릭터의 게임 2판",        type: "hostRuns",    n: 2 },
       { id: "d_jump2",  text: "토토 점프 2판",                type: "runsOf", game: "jump", n: 2 },
-      { id: "d_merge2", text: "캡슐 머지 2판",                type: "runsOf", game: "merge", n: 2 }
+      { id: "d_merge2", text: "캡슐 머지 2판",                type: "runsOf", game: "merge", n: 2 },
+      { id: "d_hide2",  text: "캡슐 숨바꼭질 2판",             type: "runsOf", game: "hide", n: 2 },
+      { id: "d_dust1",  text: "먼지 소탕 1판",                type: "runsOf", game: "dust", n: 1 },
+      { id: "d_shop1",  text: "가챠샵에서 단체 손님 1번 받기",   type: "runsOf", game: "shop", n: 1 }
     ],
     skill: [
       { id: "s_m2000",  text: "캡슐 머지 2,000점 넘기",        type: "scoreOf", game: "merge", n: 2000 },
@@ -139,7 +149,11 @@ window.PLT_ARCADE = {
       { id: "s_noundo", text: "되돌리기 없이 정리 퍼즐 풀기",   type: "sortNoUndo", n: 1 },
       { id: "s_j150",   text: "토토 점프 150m 오르기",          type: "scoreOf", game: "jump", n: 150 },
       { id: "s_spring", text: "스프링 캡슐 3번 밟기",           type: "spring",  n: 3 },
-      { id: "s_stage3", text: "정리 스테이지 3단계 깨기",        type: "sortStage", n: 3 }
+      { id: "s_stage3", text: "정리 스테이지 3단계 깨기",        type: "sortStage", n: 3 },
+      { id: "s_h3",     text: "숨바꼭질 세 번째 벽까지 가기",     type: "metaOf", game: "hide", key: "stage", n: 3 },
+      { id: "s_camo70", text: "직접 칠해서 위장 70% 넘기",       type: "metaOf", game: "hide", key: "camo", n: 70 },
+      { id: "s_d120",   text: "먼지 소탕에서 2분 버티기",         type: "metaOf", game: "dust", key: "sec", n: 120 },
+      { id: "s_dlv8",   text: "먼지 소탕에서 Lv.8 찍기",          type: "metaOf", game: "dust", key: "level", n: 8 }
     ],
     social: [
       { id: "c_share",  text: "도전 링크 1번 보내기",           type: "share",    n: 1 },
@@ -181,7 +195,13 @@ window.PLT_ARCADE = {
     { id: "a_friends5",  name: "친구 다섯 명 친밀도 5", stat: "affinity5", n: 5, shards: 150 },
     { id: "a_dex14",     name: "열네 친구 모두 만나기",  stat: "met", n: 14, shards: 200, title: "캡슐 타운 주민" },
     { id: "a_beat10",    name: "친구 기록 10번 넘기",   stat: "beats", n: 10, shards: 100 },
-    { id: "a_quest50",   name: "퀘스트 50개",          stat: "questsDone", n: 50, shards: 150 }
+    { id: "a_quest50",   name: "퀘스트 50개",          stat: "questsDone", n: 50, shards: 150 },
+    { id: "a_h2000",     name: "숨바꼭질 2,000점",      stat: "hideBest", n: 2000, shards: 100 },
+    { id: "a_camo100",   name: "위장 100%",            stat: "hideCamo", n: 100, shards: 150, title: "카멜레온" },
+    { id: "a_shop100",   name: "가챠샵 기계 100대",     stat: "shopBest", n: 100, shards: 80 },
+    { id: "a_shop600",   name: "가챠샵 600대 완성",     stat: "shopBest", n: 600, shards: 300, title: "가챠샵 사장님" },
+    { id: "a_dust300",   name: "먼지 300마리 치우기",    stat: "dustKills", n: 300, shards: 80 },
+    { id: "a_dustclear", name: "아침까지 버티기",        stat: "dustClears", n: 1, shards: 300, title: "캡슐 타운 지킴이" }
   ],
 
   /* 요일별 오늘의 캡슐 정리 난이도 (0=일 … 6=토) */
@@ -227,17 +247,71 @@ window.PLT_ARCADE = {
     { from: 700, name: "별빛 하늘",  sky: ["#DDE6FF", "#0B1D5C"] }
   ],
 
+  /* ------------------------------------------------------------------
+     가챠샵 키우기 (복냥) — 숫자만 바꾸면 게임 빠르기가 달라져요
+     (지금 값은 하루 서너 번 들르면 600대까지 1~2주쯤 걸리도록 잡은 가정이에요. 실제 기록을 보고 고쳐요)
+     lines: 기계 종류 10가지 × 60대 = 600대(건대 가챠뽑기샵 규모). cost 는 첫 대 값, inc 는 한 대가 1초에 버는 냥
+     게임 속 '냥' 은 이 게임 안에서만 쓰는 점수예요. PASS 포인트·현금과 오가지 않아요.
+     ------------------------------------------------------------------ */
+  shop: {
+    cap: 60, growth: 1.105, milestones: [10, 25, 50],      // 한 종류 최대 대수 · 살 때마다 값이 오르는 비율 · 수입 2배가 되는 대수
+    lines: [
+      { friend: "star", name: "스타 캡슐 기계", cost: 10, inc: 0.4 },
+      { friend: "rabbit", name: "토토 캡슐 기계", cost: 150, inc: 2.2 },
+      { friend: "koi", name: "잉코 캡슐 기계", cost: 2250, inc: 12 },
+      { friend: "daruma", name: "다루 캡슐 기계", cost: 33750, inc: 67 },
+      { friend: "tanuki", name: "너굴 캡슐 기계", cost: 506250, inc: 370 },
+      { friend: "fox", name: "여울 캡슐 기계", cost: 7593750, inc: 2000 },
+      { friend: "octo", name: "문문 캡슐 기계", cost: 113906250, inc: 11000 },
+      { friend: "tiger", name: "호랑 캡슐 기계", cost: 1708593750, inc: 61000 },
+      { friend: "gachabot", name: "가챠봇 캡슐 기계", cost: 25628906250, inc: 330000 },
+      { friend: "flea", name: "황금 플리 기계", cost: 384433593750, inc: 1800000 }
+    ],
+    upgrades: [
+      { id: "sign",  name: "간판 키우기",     desc: "모든 기계 수입 1.5배",            max: 6, cost: 400,   mul: 9,  friend: "moonjar" },
+      { id: "dial",  name: "다이얼 기름칠",   desc: "다이얼 한 번에 버는 냥 늘리기",   max: 6, cost: 60,    mul: 12, friend: "windbot" },
+      { id: "vault", name: "금고 넓히기",     desc: "자리 비운 사이 쌓이는 시간 늘리기",  max: 3, cost: 3000,  mul: 40, friend: "goblin" },
+      { id: "bot",   name: "알바 태엽봇",     desc: "자리 비운 사이 수입 비율 올리기",    max: 2, cost: 20000, mul: 60, friend: "windbot" }
+    ],
+    vaultHours: [1, 2, 4, 8], botRate: [0.3, 0.5, 0.7],  // 금고 단계별 시간 · 알바 단계별 수입 비율
+    tapPct: 0.008,                                             // 다이얼 한 번 = 2^다이얼단계 + 초당 수입의 0.8%
+    rush: { cooldown: 240, time: 20, tapMul: 4, incMul: 3 },   // 단체 손님: 4분마다 · 20초 · 다이얼 4배 · 기계 수입 3배
+    branchMul: 4                                               // 600대를 채우고 다음 지점을 열면 수입이 이만큼 곱해져요
+  },
+
+  /* 먼지 소탕 (호랑) — 능력 8가지. 레벨업 때 셋 중 하나를 골라요 */
+  dust: {
+    time: 300,                                                  // 아침까지 5분
+    skills: [
+      { id: "capsule", kind: "w", friend: "flea",     name: "캡슐 던지기",   max: 5, desc: "가까운 먼지에게 캡슐을 던져요" },
+      { id: "star",    kind: "w", friend: "star",     name: "스타의 별",     max: 5, desc: "별이 내 주위를 돌아요" },
+      { id: "vacuum",  kind: "w", friend: "windbot",  name: "태엽봇 청소기", max: 5, desc: "주변 먼지를 한 번에 빨아들여요" },
+      { id: "water",   kind: "w", friend: "koi",      name: "잉코 물총",     max: 5, desc: "가는 방향으로 물줄기를 쏴요" },
+      { id: "shoes",   kind: "p", friend: "rabbit",   name: "토토 운동화",   max: 4, desc: "걸음이 10% 빨라져요" },
+      { id: "cushion", kind: "p", friend: "daruma",   name: "다루 방석",     max: 4, desc: "체력 +20, 바로 20 회복" },
+      { id: "magnet",  kind: "p", friend: "cat",      name: "복냥 자석",     max: 4, desc: "반짝이를 더 멀리서 끌어와요" },
+      { id: "battery", kind: "p", friend: "gachabot", name: "가챠봇 건전지", max: 4, desc: "모든 능력이 8% 빨리 돌아와요" }
+    ]
+  },
+
   /* 타운 친구 연습 기록 — 사람이 적을 때 빈 랭킹 대신 보여 주는 캐릭터 기록(실제 회원이 아님을 화면에 표시) */
   townGhosts: {
     merge: [["flea", 5200], ["gachabot", 3600], ["tiger", 2400], ["cat", 1500], ["star", 700]],
     jump:  [["rabbit", 420], ["koi", 260], ["fox", 180], ["goblin", 110], ["daruma", 60]],
-    sort:  [["tanuki", 1], ["moonjar", 4], ["octo", 8]]   // 기준 수보다 몇 수 더 썼는지
+    sort:  [["tanuki", 1], ["moonjar", 4], ["octo", 8]],  // 기준 수보다 몇 수 더 썼는지
+    hide:  [["moonjar", 2700], ["fox", 1800], ["goblin", 1100], ["star", 600]],
+    shop:  [["cat", 420], ["tanuki", 240], ["gachabot", 130], ["koi", 45]],
+    dust:  [["tiger", 2200], ["fox", 1500], ["windbot", 900], ["daruma", 400]]
   },
 
   /* 공유 문구 */
   share: {
     merge: "플리의 캡슐 머지에서 {score}점! 같은 판으로 도전해 봐",
     sort:  "너굴의 캡슐 정리 #{no} {stars} {moves}수 · {time}",
-    jump:  "토토 점프 {score}m까지 올라갔어. 내 깃발 넘어 볼래?"
+    jump:  "토토 점프 {score}m까지 올라갔어. 내 깃발 넘어 볼래?",
+    hide:  "달항의 캡슐 숨바꼭질 {score}점! 같은 벽에서 겨뤄 볼래?",
+    hideMe: "가챠샵 벽에 숨었어. 위장 {score}%인데 20초 안에 찾을 수 있겠어?",
+    shop:  "복냥네 가챠샵을 {score}대까지 키웠어. 너도 한 대부터 시작해 봐",
+    dust:  "호랑의 먼지 소탕 {score}점! 아침까지 버틸 수 있겠어?"
   }
 };
