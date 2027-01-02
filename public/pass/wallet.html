@@ -27,7 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="../assets/css/plt.css?v=20270102-indie01">
+<link rel="stylesheet" href="../assets/css/plt.css?v=20270102-playgacha02">
+<link rel="stylesheet" href="../assets/css/playgacha.css?v=20270102-playgacha02">
 <link rel="alternate" type="application/rss+xml" title="플레이션 매거진" href="https://playtion.kr/rss.xml">
 
 </head>
@@ -59,6 +60,18 @@
   <p class="t-lead">모은 플레이 포인트로 이벤트에 응모하고 경품을 신청해요. 포인트는 돈으로 사거나 현금으로 바꿀 수 없어요.</p>
   <div class="wtiles mt-m" id="wTiles" style="max-width:720px"></div>
 </div></section>
+<section class="pg-band" data-feature="playGacha" aria-labelledby="pgBandTitle" style="margin-bottom:40px">
+  <div class="wrap pg-band__in">
+    <div class="pg-band__txt">
+      <span class="lb lb--gacha">PLAY GACHA · 온라인 가챠</span>
+      <h2 id="pgBandTitle">포인트로 돌리는 캡슐 머신, 플레이 가챠</h2>
+      <p>하루 한 번은 무료예요. 캡슐 타운 친구들 16종을 모으고, 매주 바뀌는 픽업을 노려 보세요. 건대 가챠샵에서 체크인한 날에는 좋은 캡슐이 더 많이 든 건대 머신이 열려요.</p>
+    </div>
+    <a class="pg-mini" href="../gacha/play" aria-label="플레이 가챠 돌리러 가기"><span class="pg-mini__sign">PLAY GACHA</span><span class="pg-mini__dome" aria-hidden="true"><span class="pg-cap pg-cap--n"></span><span class="pg-cap pg-cap--r"></span><span class="pg-cap pg-cap--n"></span><span class="pg-cap pg-cap--sr"></span><span class="pg-cap pg-cap--p" data-mark="P"></span><span class="pg-cap pg-cap--n"></span><span class="pg-cap pg-cap--s" data-mark="?"></span><span class="pg-cap pg-cap--r"></span><span class="pg-cap pg-cap--g" data-mark="★"></span></span><span class="pg-mini__body" aria-hidden="true"><i></i><b></b></span></a>
+    <div class="pg-band__cta"><a class="btn btn--gacha btn--l" href="../gacha/play">오늘의 무료 뽑기</a><a class="btn btn--ghost" href="../gacha/play#odds">확률 보기</a></div>
+  </div>
+</section>
+
 <section class="band--tight" style="padding-top:0" id="rewards" aria-labelledby="rwTitle"><div class="wrap">
   <div class="sec-head" style="margin-bottom:18px"><div><h2 class="t-h2" id="rwTitle">지금 쓸 수 있는 곳</h2></div><div class="chips" id="rwFilter" role="group" aria-label="보기"></div></div>
   <div class="rwlist" id="rwList"></div>
@@ -104,7 +117,7 @@
         <a class="btn btn--ghost btn--s" data-site-href="channels.youtube" href="#" hidden target="_blank" rel="noopener">유튜브</a>
       </div>
     </div>
-    <div class="ft__col"><h4><span class="dot dot--gacha"></span>가챠뽑기샵</h4><a href="../gacha/">가챠뽑기샵 홈</a><a href="../gacha/products">상품 찾기</a><a href="../gacha/online" data-feature="onlineGacha" hidden>온라인 뽑기</a><a href="../gacha/club">컬렉터 클럽</a></div>
+    <div class="ft__col"><h4><span class="dot dot--gacha"></span>가챠뽑기샵</h4><a href="../gacha/">가챠뽑기샵 홈</a><a href="../gacha/products">상품 찾기</a><a href="../gacha/online" data-feature="onlineGacha" hidden>온라인 뽑기</a><a href="../gacha/play" data-feature="playGacha">플레이 가챠</a><a href="../gacha/club">컬렉터 클럽</a></div>
     <div class="ft__col"><h4><span class="dot dot--party"></span>게임파티룸</h4><a href="../party/">파티룸 홈</a><a href="../party/stations">지점 비교</a><a href="../party/sinchon">신촌 게임파티룸</a><a href="../party/prices">요금·패키지</a><a href="../party/booking">예약하기</a><a href="../party/guide">이용안내</a></div>
     <div class="ft__col"><h4><span class="dot dot--cm"></span>커뮤니티</h4><a href="../community/">자랑하기</a><a href="../community/market">교환 판매</a><a href="../community/inbox">문의함</a><a href="../community/me">내 활동</a><a href="../community/guide">이용 안내</a></div>
     <div class="ft__col"><h4><span class="dot dot--pass"></span>PASS</h4><a href="../pass/">PASS 소개</a><a href="../pass/me">내 PASS</a><a href="../pass/wallet">포인트 쓰기</a><a href="../pass/login">로그인·가입</a></div>
@@ -139,18 +152,18 @@
 <div class="drawer" id="drawer"><div class="drawer__bg" data-drawer-x></div><nav class="drawer__panel" aria-label="전체 메뉴">
   <div class="drawer__top"><a class="logo" href="../"><img class="logo__mark" src="../assets/img/brand/symbol.svg" alt="" width="29" height="40"><img class="logo__word" src="../assets/img/brand/wordmark.svg" alt="플레이션" width="90" height="30"></a><button class="modal__x" style="position:static" type="button" data-drawer-x aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="row drawer__cta" style="margin-bottom:12px"><a class="btn btn--primary" href="../gacha/">가챠뽑기샵</a><a class="btn btn--party" href="../party/booking">파티룸 예약</a></div>
-  <div class="drawer__group"><h3><span class="dot dot--gacha"></span>가챠뽑기샵</h3><a href="../gacha/">가챠뽑기샵 홈</a><a href="../gacha/products">상품 찾기</a><a href="../gacha/calendar">입고 캘린더</a><a href="../gacha/online" data-feature="onlineGacha" hidden>온라인 뽑기</a><a href="../community/market">교환 판매</a><a href="../gacha/club">컬렉터 클럽</a><a href="../gacha/visit">방문 안내</a></div>
+  <div class="drawer__group"><h3><span class="dot dot--gacha"></span>가챠뽑기샵</h3><a href="../gacha/">가챠뽑기샵 홈</a><a href="../gacha/products">상품 찾기</a><a href="../gacha/calendar">입고 캘린더</a><a href="../gacha/online" data-feature="onlineGacha" hidden>온라인 뽑기</a><a href="../gacha/play" data-feature="playGacha">플레이 가챠</a><a href="../community/market">교환 판매</a><a href="../gacha/club">컬렉터 클럽</a><a href="../gacha/visit">방문 안내</a></div>
   <div class="drawer__group"><h3><span class="dot dot--party"></span>게임파티룸</h3><a href="../party/">파티룸 홈</a><a href="../party/stations">지점 비교</a><a href="../party/sinchon">신촌 게임파티룸</a><a href="../party/prices">요금·패키지</a><a href="../party/booking">예약하기</a><a href="../party/guide">이용안내</a></div>
   <div class="drawer__group"><h3><span class="dot dot--cm"></span>커뮤니티</h3><a href="../community/">자랑하기</a><a href="../community/market">교환 판매</a><a href="../community/write">자랑 올리기</a><a href="../community/inbox">문의함</a><a href="../community/me">내 활동</a><a href="../community/guide">이용 안내</a></div>
   <div class="drawer__group"><h3><span class="dot dot--arc"></span>오락실</h3><a href="../arcade/">오락실 로비</a><a href="../arcade/merge">캡슐 머지</a><a href="../arcade/sort">캡슐 정리</a><a href="../arcade/jump">토토 점프</a><a href="../arcade/hide">캡슐 숨바꼭질</a><a href="../arcade/shop">가챠샵 키우기</a><a href="../arcade/dust">먼지 소탕</a><a href="../arcade/rank">랭킹</a><a href="../arcade/dex">도감</a><a href="../arcade/quests">퀘스트·업적</a></div>
   <div class="drawer__group"><h3><span class="dot dot--pass"></span>PASS 멤버십</h3><a href="../pass/">PASS 소개</a><a href="../pass/me">내 PASS</a><a href="../pass/collection">컬렉션 북</a><a href="../pass/wallet">포인트 쓰기</a><a href="../pass/login">로그인·가입</a></div>
   <div class="drawer__group"><h3><span class="dot dot--biz"></span>플레이션</h3><a href="../brand">브랜드 이야기</a><a href="../magazine/">매거진</a><a href="../stations">전 지점 노선도</a><a href="../news">소식·혜택·행사</a><a href="../platform">플랫폼 소개</a><a href="../partner/">창업·제휴</a><a href="../help">고객센터</a><a href="../family">패밀리 사이트</a></div>
 </nav></div>
-<script src="../data/site.js?v=20270102-indie01"></script>
-<script src="../data/stations.js?v=20270102-indie01"></script>
-<script src="../data/pass.js?v=20270102-indie01"></script>
-<script src="../assets/js/core.js?v=20270102-indie01"></script>
-<script src="../assets/js/pages/pass.js?v=20270102-indie01"></script>
+<script src="../data/site.js?v=20270102-playgacha02"></script>
+<script src="../data/stations.js?v=20270102-playgacha02"></script>
+<script src="../data/pass.js?v=20270102-playgacha02"></script>
+<script src="../assets/js/core.js?v=20270102-playgacha02"></script>
+<script src="../assets/js/pages/pass.js?v=20270102-playgacha02"></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

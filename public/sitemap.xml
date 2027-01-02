@@ -19,6 +19,7 @@
   <url><loc>https://playtion.kr/gacha/calendar</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/club</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.9</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/gacha/play</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/products</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/visit</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.9</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image><xhtml:link rel="alternate" hreflang="ko" href="https://playtion.kr/gacha/visit"/><xhtml:link rel="alternate" hreflang="en" href="https://playtion.kr/en/"/><xhtml:link rel="alternate" hreflang="ja" href="https://playtion.kr/ja/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://playtion.kr/en/"/></url>
   <url><loc>https://playtion.kr/help</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
