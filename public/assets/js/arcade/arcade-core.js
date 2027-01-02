@@ -60,7 +60,7 @@
       trophies: { week: '', n: 0 }, affinity: {}, met: [], cards: [], achievements: [], stories: [],
       stats: { runs: 0, bests: 0, shares: 0, beats: 0, questsDone: 0, jumpStars: 0, mergeMaxTier: 0, mergeMaxChain: 0, sortStage: 0, dailySortDays: 0, sortStar3Streak: 0, lastStar3Day: '' },
       dailySort: {}, capsule: { day: '', got: '' }, xpDay: { day: '', run: 0, best: 0 }, affDay: { day: '' },
-      settings: { sound: true, haptic: true, cb: false, ctrl: 'touch' }, shop: null, createdAt: Date.now()
+      settings: { sound: true, haptic: true, cb: false, ctrl: 'touch' }, shop: null, code: null, createdAt: Date.now()
     };
   }
   function upgrade(p) { var b = blank(); for (var k in b) if (p[k] === undefined) p[k] = b[k]; for (var s in b.stats) if (p.stats[s] === undefined) p.stats[s] = b.stats[s]; return p; }
@@ -84,6 +84,7 @@
     if (g.streak.count > p.streak.count) p.streak = g.streak;
     /* 가챠샵 키우기: 더 크게 키운 가게를 남긴다 */
     if (g.shop && (!p.shop || ARC.shopSize(g.shop) > ARC.shopSize(p.shop))) p.shop = g.shop;
+    if (g.code && !p.code) p.code = g.code;                    // 오늘의 캡슐 암호 진행 상황
     if (!p.nick && g.nick) p.nick = g.nick;
     if (g.friend && g.friend !== 'flea') p.friend = g.friend;
     g.mergedInto = ownerId(); g.mergedAt = Date.now();
@@ -345,6 +346,8 @@
     }
     if (run.game === 'jump') { p.stats.jumpStars += meta.stars || 0; }
     if (run.game === 'hide') { p.stats.hideCamo = Math.max(p.stats.hideCamo || 0, meta.camo || 0); (meta.metFriends || []).forEach(function (f) { meet(p, f, out); }); }
+    if (run.game === 'code') p.stats.codeStreak = Math.max(p.stats.codeStreak || 0, meta.streak || 0);
+    if (run.game === 'squad' && meta.champ) p.stats.squadChamps = (p.stats.squadChamps || 0) + 1;
     if (run.game === 'dust') { p.stats.dustKills = (p.stats.dustKills || 0) + (meta.kills || 0); if (meta.clear) p.stats.dustClears = (p.stats.dustClears || 0) + 1; }
     if (run.game === 'sort' && meta.cleared) {
       if (meta.stage) p.stats.sortStage = Math.max(p.stats.sortStage, meta.stage);
