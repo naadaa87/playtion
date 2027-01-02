@@ -77,6 +77,39 @@
 
 - [설치 없이 바로 하는 캡슐 웹게임, 플레이션 오락실](https://playtion.kr/magazine/capsule-web-games): 앱을 깔지 않아도 휴대폰 브라우저에서 바로 하는 플레이션 오락실. 캡슐 머지, 캡슐 정리, 토토 점프에 이어 칠해서 숨는 숨바꼭질, 가챠샵 키우기, 먼지 소탕까지 여섯 가지 게임을 소개해요.
 
+## 브랜드·캐릭터·이용 안내
+
+- [이용 가이드](https://playtion.kr/guide/): 가챠샵 이용 순서, 파티룸 예약 순서, PASS 포인트, 커뮤니티, 오락실을 한 번에
+- [캐릭터 소개](https://playtion.kr/friends/): 대표 캐릭터 플리와 캡슐 타운 친구들, 모두 14명
+- [캐릭터 테스트](https://playtion.kr/friends/test): 나와 닮은 캡슐 친구 찾기
+- [미디어 키트](https://playtion.kr/press/): 소개 문구, 로고, 캐릭터 이미지, 브랜드 색
+- [AI 안내](https://playtion.kr/ai/): AI 검색·에이전트를 위한 자료와 MCP 서버
+- [플리 (CAPSULE)](https://playtion.kr/friends/pli): 캡슐 캐릭터. 먼저 인사하는 분위기 메이커
+- [스타 (STAR BUDDY)](https://playtion.kr/friends/star): 별 캐릭터. 부지런한 계획가
+- [가챠봇 (GACHA ROBOT)](https://playtion.kr/friends/gachabot): 가챠 기기 로봇 캐릭터. 처음 온 손님을 알아보는 안내원
+- [호랑 (TIGER)](https://playtion.kr/friends/horang): 호랑이 캐릭터. 목소리 큰 응원단장
+- [복냥 (LUCKY CAT)](https://playtion.kr/friends/boknyang): 복고양이 캐릭터. 느긋하지만 꾸준한 수집가
+- [토토 (RABBIT)](https://playtion.kr/friends/toto): 토끼 캐릭터. 포기를 모르는 도전가
+- [다루 (DARUMA)](https://playtion.kr/friends/daru): 다루마 캐릭터. 넘어진 사람 곁에 먼저 가는 친구
+- [여울 (FOX)](https://playtion.kr/friends/yeoul): 여우 캐릭터. 승부욕 강한 스피드 담당
+- [태엽봇 (WIND-UP ROBOT)](https://playtion.kr/friends/taeyeopbot): 태엽 로봇 캐릭터. 서두르지 않는 완벽주의자
+- [너굴 (TANUKI)](https://playtion.kr/friends/neogul): 너구리 캐릭터. 정리정돈 장인
+- [문문 (OCTOPUS)](https://playtion.kr/friends/munmun): 문어 캐릭터. 분위기 띄우는 진행자
+- [잉코 (KOI)](https://playtion.kr/friends/ingko): 잉어 캐릭터. 묵묵히 오르는 노력파
+- [두리 (GOBLIN)](https://playtion.kr/friends/duri): 도깨비 캐릭터. 공정한 심판
+- [달항 (MOON JAR)](https://playtion.kr/friends/dalhang): 달항아리 캐릭터. 감각 좋은 꾸미기 담당
+
+## AI 에이전트용
+
+- 페이지별 마크다운: 이 사이트의 공개 페이지는 주소 뒤에 `.md` 를 붙이면 마크다운으로 받을 수 있어요 (예: https://playtion.kr/party/prices.md). `Accept: text/markdown` 요청도 같아요.
+- [사실 데이터 JSON](https://playtion.kr/playtion.json): 회사, 매장, 요금, 멤버십, 캐릭터
+- MCP 서버: https://playtion.kr/mcp (Streamable HTTP, 로그인 없음). 도구: playtion_info, playtion_party_rooms, playtion_search, playtion_read_page, playtion_submit_inquiry
+- [MCP 서버 카드](https://playtion.kr/.well-known/mcp/server-card.json)
+
+## About PLAYTION (English)
+
+PLAYTION is a play brand in Seoul, South Korea, operated by Blank Inc. It runs the PLAYTION Konkuk Gacha Shop (capsule toys, 600+ machines, near Konkuk University Station, opened October 2026, no reservation needed) and 4 private game party rooms in Sinchon and the Konkuk University area (one group at a time, booked through Naver Booking). It also offers a free points membership (PASS), a collectors' community, free browser games, and startup support for gacha shops and party rooms.
+
 ## Other languages
 
 - [Playtion Gacha Shop Konkuk — 600+ capsule toy machines in Seoul](https://playtion.kr/en/): A capsule toy (gacha) shop with 600+ machines on the 1st floor of the Hanareum building near Konkuk University Station in Seoul. How to get there, what's inside, prices per spin, card payment, and tips for first-time visitors.

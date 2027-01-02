@@ -1,0 +1,12 @@
+{
+ "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+ "skills": [
+  {
+   "name": "playtion-guide",
+   "type": "skill-md",
+   "description": "플레이션(PLAYTION) 가챠뽑기샵·게임파티룸 질문에 답하고 문의를 남기는 방법. How to answer questions about PLAYTION and leave inquiries.",
+   "url": "/.well-known/agent-skills/playtion-guide/SKILL.md",
+   "digest": "sha256:1fd6aa8b752bb5a0d9af6c69ce0ee273d5b106a0436bb894d91dabf90575d13c"
+  }
+ ]
+}

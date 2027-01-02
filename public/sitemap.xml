@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://playtion.kr/ai/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/arcade/dex</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/arcade/dust</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/arcade/hide</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -16,12 +17,29 @@
   <url><loc>https://playtion.kr/community/market</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/en/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image><xhtml:link rel="alternate" hreflang="ko" href="https://playtion.kr/gacha/visit"/><xhtml:link rel="alternate" hreflang="en" href="https://playtion.kr/en/"/><xhtml:link rel="alternate" hreflang="ja" href="https://playtion.kr/ja/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://playtion.kr/en/"/></url>
   <url><loc>https://playtion.kr/family</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://playtion.kr/friends/boknyang</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/cat.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/dalhang</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/moonjar.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/daru</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/daruma.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/duri</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/goblin.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/gachabot</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/gacha-robot.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/horang</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/tiger.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/scenes/scene-parade.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/ingko</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/koi.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/munmun</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/octopus.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/neogul</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/tanuki.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/pli</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/capsule-wave.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/star</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/star.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/taeyeopbot</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/robot.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/test</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://playtion.kr/friends/toto</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/rabbit.webp</image:loc></image:image></url>
+  <url><loc>https://playtion.kr/friends/yeoul</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/chars/fox.webp</image:loc></image:image></url>
   <url><loc>https://playtion.kr/gacha/calendar</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/club</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.9</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image></url>
   <url><loc>https://playtion.kr/gacha/play</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/products</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/gacha/visit</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.9</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image><xhtml:link rel="alternate" hreflang="ko" href="https://playtion.kr/gacha/visit"/><xhtml:link rel="alternate" hreflang="en" href="https://playtion.kr/en/"/><xhtml:link rel="alternate" hreflang="ja" href="https://playtion.kr/ja/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://playtion.kr/en/"/></url>
+  <url><loc>https://playtion.kr/guide/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/help</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/</loc><lastmod>2027-01-02</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://playtion.kr/ja/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority><image:image><image:loc>https://playtion.kr/assets/img/gacha/front.webp</image:loc></image:image><xhtml:link rel="alternate" hreflang="ko" href="https://playtion.kr/gacha/visit"/><xhtml:link rel="alternate" hreflang="en" href="https://playtion.kr/en/"/><xhtml:link rel="alternate" hreflang="ja" href="https://playtion.kr/ja/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://playtion.kr/en/"/></url>
@@ -74,6 +92,7 @@
   <url><loc>https://playtion.kr/party/stations</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/pass/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/platform</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://playtion.kr/press/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/privacy</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://playtion.kr/stations</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://playtion.kr/terms</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
