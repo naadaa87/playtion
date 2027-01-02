@@ -19,17 +19,17 @@ window.PLT_ARCADE = {
     { id: "flea",     name: "플리",   en: "CAPSULE",       role: "오락실 주인 · 캡슐 머지", line: "어서 와! 오늘도 한 판 하고 갈 거지?", game: "merge" },
     { id: "tanuki",   name: "너굴",   en: "TANUKI",        role: "캡슐 정리",              line: "섞여 있는 건 못 참아. 같이 정리하자!", game: "sort" },
     { id: "rabbit",   name: "토토",   en: "RABBIT",        role: "토토 점프",              line: "별까지 뛰어오를 거야. 따라올래?", game: "jump" },
-    { id: "windbot",  name: "태엽봇", en: "WIND-UP ROBOT", role: "탑 쌓기 (준비 중)",       line: "딱 맞는 순간을 기다리는 중…", game: "tower" },
+    { id: "windbot",  name: "태엽봇", en: "WIND-UP ROBOT", role: "탑 쌓기",       line: "딱 맞는 순간을 기다리는 중…", game: "tower" },
     { id: "octo",     name: "문문",   en: "OCTOPUS",       role: "파티쇼 진행 (준비 중)",    line: "여덟 다리로 박수 칠 준비 끝!", game: "party" },
     { id: "fox",      name: "여울",   en: "FOX",           role: "퀵 배틀 (준비 중)",       line: "빠른 쪽이 이기는 거야.", game: "battle" },
-    { id: "koi",      name: "잉코",   en: "KOI",           role: "레벨업 · 시즌 오락기",     line: "폭포 한 칸 더! 레벨이 올랐어.", game: "" },
-    { id: "gachabot", name: "가챠봇", en: "GACHA ROBOT",   role: "오락실 안내",             line: "처음이면 내가 길을 알려 줄게.", game: "" },
+    { id: "koi",      name: "잉코",   en: "KOI",           role: "잉코의 등용문 · 레벨업",     line: "폭포 한 칸 더! 레벨이 올랐어.", game: "koi" },
+    { id: "gachabot", name: "가챠봇", en: "GACHA ROBOT",   role: "오락실 안내 · 캡슐 대전",             line: "처음이면 내가 길을 알려 줄게.", game: "squad" },
     { id: "star",     name: "스타",   en: "STAR BUDDY",    role: "오늘의 퀘스트",           line: "오늘 할 일 세 개, 보드에 걸어 뒀어!", game: "" },
-    { id: "daruma",   name: "다루",   en: "DARUMA",        role: "연속 출석",               line: "넘어져도 다시 일어나면 돼.", game: "" },
+    { id: "daruma",   name: "다루",   en: "DARUMA",        role: "연속 출석 · 자리 잡기",               line: "넘어져도 다시 일어나면 돼.", game: "seat" },
     { id: "cat",      name: "복냥",   en: "LUCKY CAT",     role: "오늘의 캡슐 · 가챠샵 키우기", line: "하루 한 번, 복 들어가는 캡슐이야.", game: "shop" },
     { id: "tiger",    name: "호랑",   en: "TIGER",         role: "먼지 소탕 · 크루 (준비 중)", line: "우리 편 모여라!", game: "dust" },
     { id: "moonjar",  name: "달항",   en: "MOON JAR",      role: "꾸미기 · 캡슐 숨바꼭질",   line: "오늘은 어떤 테두리로 할까?", game: "hide" },
-    { id: "goblin",   name: "두리",   en: "GOBLIN",        role: "공정 심판",               line: "이상한 기록은 내가 본다.", game: "" }
+    { id: "goblin",   name: "두리",   en: "GOBLIN",        role: "공정 심판 · 캡슐 암호",               line: "이상한 기록은 내가 본다.", game: "code" }
   ],
 
   /* 오락기 */
@@ -41,7 +41,12 @@ window.PLT_ARCADE = {
     { id: "hide",  name: "캡슐 숨바꼭질", host: "moonjar", color: "yellow", genre: "칠하고 숨기",   time: "1~3분",   open: true,  isNew: true, unit: "점", desc: "가챠샵 벽에 숨은 친구를 찾고, 직접 칠해서 숨어 봐요.", path: "arcade/hide" },
     { id: "shop",  name: "가챠샵 키우기", host: "cat",     color: "red",    genre: "방치형 키우기", time: "20초",       open: true, isNew: true, unit: "대", bestLabel: "내 가게", desc: "기계 한 대로 시작해 600대를 채워요. 자리를 비워도 쌓여요.", path: "arcade/shop" },
     { id: "dust",  name: "먼지 소탕",   host: "tiger",   color: "blue",   genre: "생존 액션",     time: "최대 5분", open: true,  isNew: true, unit: "점", desc: "밤의 캡슐 타운에 몰려온 먼지를 아침까지 치워요.", path: "arcade/dust" },
-    { id: "tower", name: "탑 쌓기",   host: "windbot", color: "ink",    genre: "원터치 타이밍", time: "30초~2분", open: false, stage: "2차", desc: "딱 맞는 순간에 눌러 블록을 쌓아요.", path: "" },
+    /* 2027.1 히트작 셀렉션 — 많이 팔리고 오래 사랑받은 인디게임의 구조를 옮긴 다섯 대 */
+    { id: "tower", name: "탑 쌓기",     host: "windbot",  color: "ink",    genre: "원터치 타이밍",   time: "30초~2분", open: true, isNew: true, unit: "층", desc: "딱 맞는 순간에 눌러 가챠 기계를 쌓아요.", path: "arcade/tower" },
+    { id: "koi",   name: "잉코의 등용문", host: "koi",      color: "blue",   genre: "원터치 헤엄",     time: "30초~2분", open: true, isNew: true, unit: "문", desc: "눌러서 팔딱, 기둥 사이 문을 지나요.", path: "arcade/koi" },
+    { id: "code",  name: "캡슐 암호",   host: "goblin",   color: "yellow", genre: "하루 한 문제",    time: "2~4분",   open: true, isNew: true, unit: "점", desc: "캡슐 다섯 개의 색과 순서를 여섯 번 안에 맞혀요.", path: "arcade/code" },
+    { id: "seat",  name: "자리 잡기",   host: "daruma",   color: "red",    genre: "포근한 논리 퍼즐", time: "3~6분",   open: true, isNew: true, unit: "점", desc: "파티룸에 온 친구들을 바라는 자리에 앉혀요.", path: "arcade/seat" },
+    { id: "squad", name: "캡슐 대전",   host: "gachabot", color: "blue",   genre: "팀 짜기 대전",    time: "5~8분",   open: true, isNew: true, unit: "점", desc: "친구 열네 명으로 팀을 짜서 자동으로 겨뤄요.", path: "arcade/squad" },
     { id: "party", name: "파티쇼",    host: "octo",    color: "red",    genre: "2~8명 실시간",  time: "10~15분", open: false, stage: "2차", desc: "큰 화면 하나, 휴대폰 여러 대.", path: "" },
     { id: "battle", name: "퀵 배틀",  host: "fox",     color: "blue",   genre: "1:1 대결",     time: "2분",     open: false, stage: "3차", desc: "같은 문제를 동시에 풀어요.", path: "" }
   ],
@@ -68,7 +73,12 @@ window.PLT_ARCADE = {
     jump:  [60, 120, 200, 320],      // 높이(m)
     hide:  [500, 1100, 1900, 3000],  // 찾기 점수
     shop:  [30, 120, 300, 600],      // 가게 규모(대)
-    dust:  [300, 900, 1800, 3000]    // 소탕 점수
+    dust:  [300, 900, 1800, 3000],   // 소탕 점수
+    tower: [8, 18, 30, 45],          // 층
+    koi:   [5, 15, 30, 50],          // 지난 문
+    code:  [200, 300, 400, 500],     // (7 − 쓴 횟수) × 100
+    seat:  [500, 1200, 1800, 2400],  // 다섯 방 점수 합
+    squad: [200, 400, 600, 900]      // 승 × 100 + 하트 × 50 + 우승 300
   },
 
   /* 연속 출석 — 다루 */
@@ -139,7 +149,12 @@ window.PLT_ARCADE = {
       { id: "d_merge2", text: "캡슐 머지 2판",                type: "runsOf", game: "merge", n: 2 },
       { id: "d_hide2",  text: "캡슐 숨바꼭질 2판",             type: "runsOf", game: "hide", n: 2 },
       { id: "d_dust1",  text: "먼지 소탕 1판",                type: "runsOf", game: "dust", n: 1 },
-      { id: "d_shop1",  text: "가챠샵에서 단체 손님 1번 받기",   type: "runsOf", game: "shop", n: 1 }
+      { id: "d_shop1",  text: "가챠샵에서 단체 손님 1번 받기",   type: "runsOf", game: "shop", n: 1 },
+      { id: "d_tower2", text: "탑 쌓기 2판",                  type: "runsOf", game: "tower", n: 2 },
+      { id: "d_koi3",   text: "잉코의 등용문 3판",             type: "runsOf", game: "koi", n: 3 },
+      { id: "d_code1",  text: "오늘의 캡슐 암호 풀기",          type: "metaOf", game: "code", key: "win", n: 1 },
+      { id: "d_seat1",  text: "자리 잡기 1판",                type: "runsOf", game: "seat", n: 1 },
+      { id: "d_squad1", text: "캡슐 대전 1판",                type: "runsOf", game: "squad", n: 1 }
     ],
     skill: [
       { id: "s_m2000",  text: "캡슐 머지 2,000점 넘기",        type: "scoreOf", game: "merge", n: 2000 },
@@ -153,7 +168,12 @@ window.PLT_ARCADE = {
       { id: "s_h3",     text: "숨바꼭질 세 번째 벽까지 가기",     type: "metaOf", game: "hide", key: "stage", n: 3 },
       { id: "s_camo70", text: "직접 칠해서 위장 70% 넘기",       type: "metaOf", game: "hide", key: "camo", n: 70 },
       { id: "s_d120",   text: "먼지 소탕에서 2분 버티기",         type: "metaOf", game: "dust", key: "sec", n: 120 },
-      { id: "s_dlv8",   text: "먼지 소탕에서 Lv.8 찍기",          type: "metaOf", game: "dust", key: "level", n: 8 }
+      { id: "s_dlv8",   text: "먼지 소탕에서 Lv.8 찍기",          type: "metaOf", game: "dust", key: "level", n: 8 },
+      { id: "s_t15",    text: "탑 쌓기 15층 넘기",              type: "metaOf", game: "tower", key: "floors", n: 15 },
+      { id: "s_k10",    text: "등용문 10문 넘기",               type: "metaOf", game: "koi", key: "gates", n: 10 },
+      { id: "s_c4",     text: "캡슐 암호 4번 안에 풀기",          type: "metaOf", game: "code", key: "solved", n: 3 },
+      { id: "s_seat5",  text: "자리 잡기 다섯 방 모두 풀기",       type: "metaOf", game: "seat", key: "all", n: 1 },
+      { id: "s_sq3",    text: "캡슐 대전에서 3승 하기",           type: "metaOf", game: "squad", key: "wins", n: 3 }
     ],
     social: [
       { id: "c_share",  text: "도전 링크 1번 보내기",           type: "share",    n: 1 },
@@ -201,7 +221,12 @@ window.PLT_ARCADE = {
     { id: "a_shop100",   name: "가챠샵 기계 100대",     stat: "shopBest", n: 100, shards: 80 },
     { id: "a_shop600",   name: "가챠샵 600대 완성",     stat: "shopBest", n: 600, shards: 300, title: "가챠샵 사장님" },
     { id: "a_dust300",   name: "먼지 300마리 치우기",    stat: "dustKills", n: 300, shards: 80 },
-    { id: "a_dustclear", name: "아침까지 버티기",        stat: "dustClears", n: 1, shards: 300, title: "캡슐 타운 지킴이" }
+    { id: "a_dustclear", name: "아침까지 버티기",        stat: "dustClears", n: 1, shards: 300, title: "캡슐 타운 지킴이" },
+    { id: "a_t30",       name: "탑 쌓기 30층",          stat: "towerBest", n: 30, shards: 100 },
+    { id: "a_k30",       name: "금빛 잉코 (30문)",       stat: "koiBest", n: 30, shards: 150, title: "금빛 잉코" },
+    { id: "a_code7",     name: "캡슐 암호 7일 연속",      stat: "codeStreak", n: 7, shards: 200, title: "암호 해독가" },
+    { id: "a_seat2000",  name: "자리 잡기 2,000점",      stat: "seatBest", n: 2000, shards: 100 },
+    { id: "a_sqchamp",   name: "캡슐 대전 우승",         stat: "squadChamps", n: 1, shards: 200, title: "캡슐 감독" }
   ],
 
   /* 요일별 오늘의 캡슐 정리 난이도 (0=일 … 6=토) */
@@ -301,7 +326,12 @@ window.PLT_ARCADE = {
     sort:  [["tanuki", 1], ["moonjar", 4], ["octo", 8]],  // 기준 수보다 몇 수 더 썼는지
     hide:  [["moonjar", 2700], ["fox", 1800], ["goblin", 1100], ["star", 600]],
     shop:  [["cat", 420], ["tanuki", 240], ["gachabot", 130], ["koi", 45]],
-    dust:  [["tiger", 2200], ["fox", 1500], ["windbot", 900], ["daruma", 400]]
+    dust:  [["tiger", 2200], ["fox", 1500], ["windbot", 900], ["daruma", 400]],
+    tower: [["windbot", 52], ["tanuki", 34], ["rabbit", 21], ["star", 9]],
+    koi:   [["koi", 61], ["fox", 33], ["octo", 17], ["daruma", 6]],
+    code:  [["goblin", 500], ["tanuki", 400], ["star", 300]],
+    seat:  [["daruma", 2500], ["moonjar", 1900], ["octo", 1300], ["flea", 700]],
+    squad: [["gachabot", 1050], ["tiger", 750], ["cat", 500], ["rabbit", 250]]
   },
 
   /* 공유 문구 */
@@ -312,6 +342,10 @@ window.PLT_ARCADE = {
     hide:  "달항의 캡슐 숨바꼭질 {score}점! 같은 벽에서 겨뤄 볼래?",
     hideMe: "가챠샵 벽에 숨었어. 위장 {score}%인데 20초 안에 찾을 수 있겠어?",
     shop:  "복냥네 가챠샵을 {score}대까지 키웠어. 너도 한 대부터 시작해 봐",
-    dust:  "호랑의 먼지 소탕 {score}점! 아침까지 버틸 수 있겠어?"
+    dust:  "호랑의 먼지 소탕 {score}점! 아침까지 버틸 수 있겠어?",
+    tower: "탑 쌓기 {score}층! 같은 순서로 쌓아 볼래?",
+    koi:   "잉코의 등용문 {score}문 통과! 같은 물길에서 겨뤄 볼래?",
+    seat:  "파티룸 자리 잡기 {score}점! 같은 손님으로 겨뤄 볼래?",
+    squad: "캡슐 대전 {score}점! 같은 진열대에서 팀 짜 볼래?"
   }
 };
